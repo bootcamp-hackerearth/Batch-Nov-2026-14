@@ -1,0 +1,3 @@
+MFG-CP-02: Machine data collection & OEE monitoring
+Problem: Machine stops and output counts are estimated from operator reports, so OEE is calculated from guesswork and losses are debated rather than measured. Without reliable machine data, improvement effort goes to the wrong losses and capacity decisions are unsafe.
+Objective: Collect machine state and counts automatically (simulator first), classify stops, and compute OEE per machine and shift in near real time, with alerts when data goes missing.
