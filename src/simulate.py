@@ -75,7 +75,7 @@ def main():
 
         all_records.extend(records)
 
-    save_to_csv(all_records, "./data/.csv")
+    save_to_csv(all_records, "./data/Machine_Data.csv")
 
     print("Machine simulation completed!")
     print(f"Total records generated: {len(all_records)}")
