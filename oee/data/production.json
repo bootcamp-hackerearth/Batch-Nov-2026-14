@@ -5,7 +5,9 @@
     "shift": "Morning",
     "total_count": 100,
     "good_count": 95,
-    "rejected_count": 5
+    "rejected_count": 5,
+    "planned_production_min": 480,
+    "ideal_cycle_s": 30
   },
   {
     "record_id": "P002",
@@ -13,6 +15,8 @@
     "shift": "Morning",
     "total_count": 80,
     "good_count": 76,
-    "rejected_count": 4
+    "rejected_count": 4,
+    "planned_production_min": 480,
+    "ideal_cycle_s": 30
   }
 ]
