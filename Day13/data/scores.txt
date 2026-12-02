@@ -1,0 +1,5 @@
+Alice:92
+Bob:55
+Charlie:78
+Diana:84
+Ethan:61

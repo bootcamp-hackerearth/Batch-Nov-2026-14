@@ -1,0 +1,31 @@
+{
+  "generated": "2026-12-02T00:48:07",
+  "count": 5,
+  "records": [
+    {
+      "name": "Alice",
+      "score": 92,
+      "grade": "A"
+    },
+    {
+      "name": "Bob",
+      "score": 55,
+      "grade": "F"
+    },
+    {
+      "name": "Charlie",
+      "score": 78,
+      "grade": "C"
+    },
+    {
+      "name": "Diana",
+      "score": 84,
+      "grade": "B"
+    },
+    {
+      "name": "Ethan",
+      "score": 61,
+      "grade": "D"
+    }
+  ]
+}
