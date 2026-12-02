@@ -1,0 +1,22 @@
+[
+  {
+    "record_id": "D001",
+    "machine_id": "M001",
+    "shift": "Morning",
+    "start_time": "09:30",
+    "end_time": "09:45",
+    "duration_minutes": 15,
+    "reason": "Tool replacement",
+    "stop_type": "minor"
+  },
+  {
+    "record_id": "D002",
+    "machine_id": "M002",
+    "shift": "Morning",
+    "start_time": "10:00",
+    "end_time": "10:40",
+    "duration_minutes": 40,
+    "reason": "Machine breakdown",
+    "stop_type": "major"
+  }
+]

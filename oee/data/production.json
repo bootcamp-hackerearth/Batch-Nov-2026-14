@@ -1,0 +1,18 @@
+[
+  {
+    "record_id": "P001",
+    "machine_id": "M001",
+    "shift": "Morning",
+    "total_count": 100,
+    "good_count": 95,
+    "rejected_count": 5
+  },
+  {
+    "record_id": "P002",
+    "machine_id": "M002",
+    "shift": "Morning",
+    "total_count": 80,
+    "good_count": 76,
+    "rejected_count": 4
+  }
+]

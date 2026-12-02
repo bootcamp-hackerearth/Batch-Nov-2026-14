@@ -1,0 +1,14 @@
+[
+  {
+    "machine_id": "M001",
+    "machine_name": "CNC Machine 1",
+    "location": "Production Line A",
+    "status": "running"
+  },
+  {
+    "machine_id": "M002",
+    "machine_name": "Drilling Machine 1",
+    "location": "Production Line A",
+    "status": "stopped"
+  }
+]
