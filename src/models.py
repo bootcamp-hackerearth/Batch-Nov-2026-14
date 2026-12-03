@@ -8,8 +8,6 @@ class Machine:
         self.ideal_cycle_time = ideal_cycle_time
         self.running_seconds = 0
 
-        self.active_event = None
-        self.remaining_seconds = 0
 
     def produce(self):
         if self.machine_state == "RUN":

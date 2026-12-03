@@ -27,12 +27,15 @@ def simulate_machine(machine, duration_seconds):
 
         # Create a 5-second data gap on M002
         if machine.machine_id == "M002":
+            
             if 5 <= second < 7:
+                machine.running_seconds-=1
                 current_time += timedelta(seconds=1)
                 continue
 
         # Randomly simulate individual missing records
         if random.random() > 0.01:
+            
             records.append(machine.get_data(current_time))
 
         current_time += timedelta(seconds=1)
