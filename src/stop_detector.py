@@ -58,26 +58,35 @@ def classify_Stops(duration):
 
 
 def display_stops(machine_stops):
-    # print(machine_stops)
+
     for machine_id, machine in machine_stops.items():
 
-        # print("*" * 30)
-        print(f"Machine: {machine_id}\n")
-       
+        print(f"\nMachine: {machine_id}")
 
-        if len(machine)==0:
+        if len(machine) == 0:
             print("No completed stops detected.")
-            print("*" * 30)
+            print("*" * 75)
             continue
+
+        print("-" * 75)
+        print(
+            f"{'Start'.ljust(22)}"
+            f"{'End'.ljust(22)}"
+            f"{'Duration (sec)'.ljust(18)}"
+            f"{'Type'}"
+        )
+        print("-" * 75)
 
         for stop in machine:
 
-            print(f"Start: {stop['start']}")
-            print(f"End: {stop['end']}")
-            print(f"Duration: {stop['duration']} seconds")
-            print(f"Type: {stop['type']}")
-            
-        print("*" * 30)
+            print(
+                f"{str(stop['start']).ljust(22)}"
+                f"{str(stop['end']).ljust(22)}"
+                f"{str(stop['duration']).ljust(18)}"
+                f"{stop['type']}"
+            )
+
+        print("-" * 75)
        
 
 

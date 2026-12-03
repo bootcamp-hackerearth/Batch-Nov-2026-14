@@ -17,8 +17,6 @@ def simulate_machine(machine, duration_seconds):
         
         if second%4==0:
             machine.machine_state = "STOP"
-        elif second%3==0:
-            machine.machine_state = "PLANNED_STOP"
         else:
             machine.machine_state = "RUN"
             machine.produce()
