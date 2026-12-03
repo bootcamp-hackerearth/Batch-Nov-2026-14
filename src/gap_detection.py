@@ -34,7 +34,7 @@ def detect_data_gaps(filename):
                     machine_gaps[machine_id].append({
                         "start": prev_time,
                         "end": curr_time,
-                        "duration": time_difference,
+                        "duration": time_difference-1,
                         "alert": alert
                     })
 
