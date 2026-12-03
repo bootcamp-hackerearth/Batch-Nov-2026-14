@@ -3,7 +3,7 @@ import random
 import csv
 from datetime import datetime, timedelta
 
-from models import Machine
+from .models import Machine
 
 
 def simulate_machine(machine, duration_seconds):

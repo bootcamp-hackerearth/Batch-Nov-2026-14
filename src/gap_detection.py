@@ -2,15 +2,15 @@ import csv
 from datetime import datetime
 
 
-def detect_data_gaps(filename):
+def detect_data_gaps(filename:str)->dict[str , list[dict]]:
 
-    machine_gaps = {}
+    machine_gaps: dict[str, list[dict]] = {}
 
     with open(filename, "r") as file:
 
         reader = csv.DictReader(file)
 
-        previous_records = {}
+        previous_records: dict[str, datetime] = {}
 
         for row in reader:
 

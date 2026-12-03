@@ -3,9 +3,9 @@ import csv
 from datetime import datetime
 
 
-def detect_stops(filename):
+def detect_stops(filename:str)->dict[str ,list[dict]]:
 
-    machine_stops = {}
+    machine_stops: dict[str, list[dict]] = {}
 
     with open(filename, "r") as file:
 

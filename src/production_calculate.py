@@ -3,7 +3,7 @@ import csv
 from datetime import datetime
 
 
-def calculate_total_production(filename):
+def calculate_total_production(filename:str)->dict[str,int]:
 
     previous_counts = {}
     previous_times = {}

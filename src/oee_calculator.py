@@ -1,6 +1,6 @@
 from .data_collection import collect_machine_data
 
-def calculate_oee(machine_data):
+def calculate_oee(machine_data:dict[str,dict])->dict[str, dict]:
 
     results = {}
 

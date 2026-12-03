@@ -3,7 +3,7 @@ from .gap_detection import detect_data_gaps
 from .production_calculate import calculate_total_production
 
 
-def collect_machine_data(filename, duration_seconds=10):
+def collect_machine_data(filename:str, duration_seconds=10)->dict[str,dict]:
 
     machine_stops = detect_stops(filename)
     machine_gaps = detect_data_gaps(filename)

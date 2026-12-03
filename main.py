@@ -13,7 +13,7 @@ from src import (
 
 FILENAME = "./data/Machine_Data.csv"
 
-def main():
+def info():
     print("\n" + "=" * 45)
     print("       MACHINE DATA MONITORING SYSTEM")
     print("=" * 45)
@@ -23,6 +23,10 @@ def main():
     print("4. OEE Report")
     print("5. Exit")
     print("=" * 45)
+
+
+def main():
+    info()
     while True:
 
         choice = input(">>> ")
@@ -30,30 +34,21 @@ def main():
         if choice == "1":
             results = detect_stops(FILENAME)
             display_stops(results)
-
         elif choice == "2":
-
             results = calculate_total_production(FILENAME)
             display_production(results)
-
         elif choice == "3":
-
             results = detect_data_gaps(FILENAME)
             display_data_gaps(results)
-
         elif choice == "4":
 
             machine_data = collect_machine_data(FILENAME)
             results = calculate_oee(machine_data)
             display_oee(results)
-
         elif choice == "5":
-
             print("\nExiting Machine Monitoring System !")
             break
-
         else:
-
             print("Invalid choice! Please enter a number between 1 and 5\n")
 
 
