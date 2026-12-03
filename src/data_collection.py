@@ -26,13 +26,11 @@ def collect_machine_data(filename, duration_seconds=10):
         # Machine configuration
         ideal_cycle_time = 1
         planned_stop_time = 0
-        rejected_count = 2
+        rejected_count = 1
 
         # Calculate PPT and runtime
         ppt = duration_seconds - planned_stop_time - gap_time
-
         runtime = ppt - major_stops
-
         good_count = total_count - rejected_count
 
         machine_data[machine_id] = {
