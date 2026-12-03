@@ -1,4 +1,4 @@
-from data_collection import collect_machine_data
+from .data_collection import collect_machine_data
 
 def calculate_oee(machine_data):
 
@@ -36,6 +36,33 @@ def calculate_oee(machine_data):
 
     return results
 
+def display_oee(results):
+
+    print("\n" + "=" * 75)
+    print("                  OEE MONITORING REPORT")
+    print("=" * 75)
+
+    print(
+        f"{'Machine ID':<15}"
+        f"{'Availability':<17}"
+        f"{'Performance':<17}"
+        f"{'Quality':<13}"
+        f"{'OEE':<10}"
+    )
+
+    print("-" * 75)
+
+    for machine_id, values in results.items():
+
+        print(
+            f"{machine_id:<15}"
+            f"{values['availability']:<17}"
+            f"{values['performance']:<17}"
+            f"{values['quality']:<13}"
+            f"{values['oee']:<10}"
+        )
+
+    print("=" * 75)
 
 
 if __name__ == "__main__":

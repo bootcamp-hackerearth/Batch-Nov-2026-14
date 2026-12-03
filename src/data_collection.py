@@ -1,6 +1,6 @@
-from stop_detector import detect_stops
-from gap_detection import detect_data_gaps
-from production_calculate import calculate_total_production
+from .stop_detector import detect_stops
+from .gap_detection import detect_data_gaps
+from .production_calculate import calculate_total_production
 
 
 def collect_machine_data(filename, duration_seconds=10):

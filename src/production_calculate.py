@@ -50,6 +50,19 @@ def calculate_total_production(filename):
 
     return total_produced
 
+def display_production(results):
+
+    print("\n" + "=" * 40)
+    print("           PRODUCTION REPORT")
+    print("=" * 40)
+
+    print(f"{'Machine ID':<20}{'Parts Produced':<20}")
+    print("-" * 40)
+
+    for machine_id, total in results.items():
+        print(f"{machine_id:<20}{total:<20}")
+
+    print("=" * 40)
 
 if __name__ == "__main__":
 
