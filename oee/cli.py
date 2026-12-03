@@ -1,6 +1,8 @@
-from ingest.data_loader import load_machines, load_production, load_downtime
-from domain.oee import calculate_oee
+from oee.ingest.data_loader import load_machines, load_production, load_downtime
+from oee.domain.oee import calculate_oee
+from oee.utils import log_execution
 
+@log_execution
 def view_machines():
     machines = load_machines()
 
@@ -14,10 +16,12 @@ def view_machines():
         print("-" * 30)
 
 
+
+@log_execution
 def view_production():
     records = load_production()
 
-    print("\n===== PRODUCTION RECORDS =====")
+    print("\n===== PRODUCTION RECORDS =====")   
 
     for record in records:
         print(f"Record ID: {record['record_id']}")
@@ -28,6 +32,8 @@ def view_production():
         print(f"Rejected Count: {record['rejected_count']}")
         print("-" * 30)
 
+
+@log_execution
 def view_downtime():
     records = load_downtime()
 
@@ -42,6 +48,8 @@ def view_downtime():
         print(f"Stop Type: {record['stop_type']}")
         print("-" * 30)
 
+
+
 def display_menu():
     print("\n===== MFG-CP-02 MACHINE MONITORING =====")
     print("1. View Machines")
@@ -52,6 +60,8 @@ def display_menu():
     print("6. Exit")
 
 
+
+@log_execution
 def calculate_machine_oee():
     production_records = load_production()
     downtime_records = load_downtime()
@@ -85,6 +95,8 @@ def calculate_machine_oee():
         except ValueError as error:
             print(f"Machine {machine_id}: {error}")
 
+
+@log_execution  
 def view_machine_report():
     machines = load_machines()
     production_records = load_production()

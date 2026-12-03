@@ -10,5 +10,26 @@
     "machine_name": "Drilling Machine 1",
     "location": "Production Line A",
     "status": "stopped"
-  }
+  },
+  {
+  "machine_id": "M003",
+  "machine_name": "Lathe Machine 1",
+  "location": "Production Line B",
+  "status": "running"
+},
+{
+  "machine_id": "M004",
+  "machine_name": "Milling Machine 1",
+  "location": "Production Line B",
+  "status": "stopped"
+},
+{
+  "machine_id": "M005",
+  "machine_name": "Grinding Machine 1",
+  "location": "Production Line C",
+  "status": "running"
+}
+  
 ]
+
+
