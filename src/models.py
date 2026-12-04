@@ -27,3 +27,6 @@ class Machine:
             "machine_state": self.machine_state,
             "part_count": self.part_count
         }
+
+    def __str__(self):
+        return f"It is the Machine class"

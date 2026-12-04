@@ -29,27 +29,39 @@ def main():
     info()
     while True:
 
-        choice = input(">>> ")
+        try:
+            choice = input(">>> ")
 
-        if choice == "1":
-            results = detect_stops(FILENAME)
-            display_stops(results)
-        elif choice == "2":
-            results = calculate_total_production(FILENAME)
-            display_production(results)
-        elif choice == "3":
-            results = detect_data_gaps(FILENAME)
-            display_data_gaps(results)
-        elif choice == "4":
+            if choice == "1":
+                results = detect_stops(FILENAME)
+                display_stops(results)
 
-            machine_data = collect_machine_data(FILENAME)
-            results = calculate_oee(machine_data)
-            display_oee(results)
-        elif choice == "5":
-            print("\nExiting Machine Monitoring System !")
-            break
-        else:
-            print("Invalid choice! Please enter a number between 1 and 5\n")
+            elif choice == "2":
+                results = calculate_total_production(FILENAME)
+                display_production(results)
+
+            elif choice == "3":
+                results = detect_data_gaps(FILENAME)
+                display_data_gaps(results)
+
+            elif choice == "4":
+                machine_data = collect_machine_data(FILENAME)
+                results = calculate_oee(machine_data)
+                display_oee(results)
+
+            elif choice == "5":
+                print("\nExiting Machine Monitoring System!")
+                break
+
+            else:
+                print("Invalid choice! Please enter a number between 1 and 5\n")
+
+        except FileNotFoundError as e:
+            print(f"Error: {e}")
+        except ValueError as e:
+            print(f"Invalid data: {e}")
+        except Exception as e:
+            print(f"Unexpected error: {e}")
 
 
 if __name__ == "__main__":
