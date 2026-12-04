@@ -1,0 +1,17 @@
+[
+    {
+        "machine_id": "M-001",
+        "line_id": "L-01",
+        "ideal_cycle_s": 60.0
+    },
+    {
+        "machine_id": "M-002",
+        "line_id": "L-01",
+        "ideal_cycle_s": 60.0
+    },
+    {
+        "machine_id": "M-003",
+        "line_id": "L-02",
+        "ideal_cycle_s": 60.0
+    }
+]

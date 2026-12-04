@@ -4,9 +4,6 @@
 # Sampling interval in seconds
 SAMPLE_INTERVAL_SECONDS = 1
 
-# Fixed seed for reproducible simulation
-SIMULATION_SEED = 42
-
 # Supported machine operating states
 MACHINE_STATES = (
     "RUN",
@@ -14,25 +11,6 @@ MACHINE_STATES = (
     "PLANNED_STOP",
     "OFF",
     "UNKNOWN"
-)
-
-# Initial machine configurations
-MACHINE_CONFIGS = (
-    {
-        "machine_id": "M-001",
-        "line_id": "L-01",
-        "ideal_cycle_s": 60.0
-    },
-    {
-        "machine_id": "M-002",
-        "line_id": "L-01",
-        "ideal_cycle_s": 60.0
-    },
-    {
-        "machine_id": "M-003",
-        "line_id": "L-02",
-        "ideal_cycle_s": 60.0
-    }
 )
 
 # Stop classification configuration

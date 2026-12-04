@@ -5,7 +5,9 @@ __pycache__/
 # Virtual environment
 .venv/
 
-# Generated machine data
-/data/*.json
+# Generated output files
+/data/machine_events.json
+/data/machine_gaps.json
+/data/counter_events.json
 
 .pytest_cache/
