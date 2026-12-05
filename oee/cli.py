@@ -2,6 +2,9 @@ from oee.ingest.data_loader import load_machines, load_production, load_downtime
 from oee.domain.oee import calculate_oee
 from oee.utils import log_execution
 
+
+
+#view_machines = log_execution(view_machines)
 @log_execution
 def view_machines():
     machines = load_machines()
