@@ -1,0 +1,4 @@
+machine_id,shift,planned_production_min,run_min,total_count,good_count,rejected_count,availability,performance,quality,oee
+M1,B,480,470.0,170,160,10,0.9792,0.3617,0.9412,0.3333
+M2,B,480,470.0,109,99,10,0.9792,0.2319,0.9083,0.2062
+M3,B,480,470.0,132,122,10,0.9792,0.2809,0.9242,0.2542
