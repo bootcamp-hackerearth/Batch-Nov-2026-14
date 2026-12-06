@@ -1,4 +1,6 @@
 
+import pytest
+
 from src import calculate_total_production
 
 
@@ -54,3 +56,7 @@ def test_empty_csv(tmp_path):
     result = calculate_total_production(csv_file)
 
     assert result == {}
+
+def test_file_not_found():
+    with pytest.raises(FileNotFoundError):
+        calculate_total_production("invalid_file.csv")
