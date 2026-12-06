@@ -169,11 +169,12 @@ def main():
         elif choice == "1":
             detect_stops()
         elif choice == "2":
-            # classify_major_stops()
+            classify_major_stops()
             display_classified_stops()
         elif choice == "3":
             display_production_records()
         elif choice == "4":
+            detect_data_gaps()
             view_data_gaps()
         elif choice == "5":
             detect_counter_resets()

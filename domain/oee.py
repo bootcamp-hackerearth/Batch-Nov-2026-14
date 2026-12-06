@@ -72,14 +72,14 @@ def calculate_oee():
 
         # Planned stops and data gaps
         planned_stop_min = 0
-        # gap_min = 0
+        gap_min = 0
 
-        with open(GAP_DATA_FILE, "r", newline="") as file:
-            gap_records = list(csv.DictReader(file))
-        gap_min = sum(
-            int(gap["gap_duration_s"])
-            for gap in gap_records
-        ) / 60
+        # with open(GAP_DATA_FILE, "r", newline="") as file:
+        #     gap_records = list(csv.DictReader(file))
+        # gap_min = sum(
+        #     int(gap["gap_duration_s"])
+        #     for gap in gap_records
+        # ) / 60
 
         # Calculate planned production time
         planned_production = (SHIFT_DURATION_MIN - planned_stop_min - gap_min)
