@@ -1,8 +1,5 @@
-
 from datetime import datetime
-
 from .models import CounterEvent
-
 
 def calculate_production_counts(
     readings: list[dict],

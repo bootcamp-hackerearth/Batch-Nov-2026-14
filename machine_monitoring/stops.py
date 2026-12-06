@@ -1,15 +1,13 @@
 from datetime import datetime
-
 from .config import MINOR_STOP_SECONDS
 from .models import StopEvent
-
 
 def detect_stops(readings: list[dict]) -> list[StopEvent]:
     stop_events = []
     stop_id = 1
 
-    machine_readings = {}
-
+    machine_readings: dict[str, list[dict]] = {}
+    
     for reading in readings:
         machine_id = reading["machine_id"]
 

@@ -1,7 +1,6 @@
-
 from machine_monitoring.storage import load_json, save_json
 from machine_monitoring.config import STOP_CATEGORIES
-
+from .validation import validate_machine_id
 
 def view_stop_records():
     events = load_json("machine_events.json", [])
@@ -11,6 +10,9 @@ def view_stop_records():
         return
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
+
+    if not validate_machine_id(machine_id):
+        return
 
     machine_events = [
         event for event in events

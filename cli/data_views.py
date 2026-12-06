@@ -1,6 +1,5 @@
-
 from machine_monitoring.storage import load_json
-
+from .validation import validate_machine_id
 
 def view_data_gaps():
     gaps = load_json("machine_gaps.json", [])
@@ -10,6 +9,9 @@ def view_data_gaps():
         return
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
+
+    if not validate_machine_id(machine_id):
+        return
 
     machine_gaps = [
         gap for gap in gaps
@@ -40,6 +42,9 @@ def view_counter_events():
         return
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
+
+    if not validate_machine_id(machine_id):
+        return
 
     machine_events = [
         event for event in events

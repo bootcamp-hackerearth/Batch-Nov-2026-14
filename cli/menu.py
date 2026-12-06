@@ -1,9 +1,7 @@
-
 from .machine_views import view_machines, view_production_records
 from .stop_views import view_stop_records, classify_stop_records
 from .oee_views import view_machine_oee, view_shift_oee
 from .data_views import view_data_gaps, view_counter_events
-
 
 def display_menu():
     while True:

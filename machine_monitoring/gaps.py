@@ -1,14 +1,11 @@
-
 from datetime import datetime
-
 from .config import SAMPLE_INTERVAL_SECONDS, GAP_ALERT_MINUTES
 from .models import DataGap
 
-
 def detect_data_gaps(readings: list[dict]) -> list[DataGap]:
     data_gaps = []
-    machine_readings = {}
-
+    machine_readings: dict[str, list[dict]] = {}
+    
     for reading in readings:
         machine_id = reading["machine_id"]
 

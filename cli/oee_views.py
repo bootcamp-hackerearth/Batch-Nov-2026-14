@@ -1,30 +1,34 @@
-
 from datetime import datetime, date, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from machine_monitoring.storage import load_json
 from machine_monitoring.oee import calculate_oee, calculate_shift_oee
 from machine_monitoring.config import TIMEZONE
-
+from .validation import validate_machine_id
 
 def view_machine_oee():
     machines = load_json("machines.json", [])
     readings = load_json("machine_readings.json", [])
     stop_events = load_json("machine_events.json", [])
+    data_gaps = load_json("machine_gaps.json", [])
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
+
+    if not validate_machine_id(machine_id):
+        return
 
     machine = next(
         (item for item in machines if item["machine_id"] == machine_id),
         None
     )
 
-    if machine is None:
-        print("\nMachine not found.")
-        return
-
     try:
-        result = calculate_oee(machine, readings, stop_events)
+        result = calculate_oee(
+            machine,
+            readings,
+            stop_events,
+            data_gaps
+        )
     except ValueError as error:
         print(f"\nUnable to calculate OEE: {error}")
         return
@@ -35,6 +39,7 @@ def view_machine_oee():
     print(f"Planned Production Time: {result['planned_production_time_min']} minutes")
     print(f"Run Time: {result['run_time_min']} minutes")
     print(f"Major Stop Time: {result['major_stop_time_min']} minutes")
+    print(f"Data Gap Time: {result['data_gap_time_min']} minutes")
 
     print("\nProduction:")
     print(f"Total Count: {result['total_count']}")
@@ -55,14 +60,13 @@ def view_shift_oee():
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
 
+    if not validate_machine_id(machine_id):
+        return
+
     machine = next(
         (item for item in machines if item["machine_id"] == machine_id),
         None
     )
-
-    if machine is None:
-        print("\nMachine not found.")
-        return
 
     date_input = input("Enter shift date (YYYY-MM-DD): ").strip()
 
@@ -110,7 +114,6 @@ def view_shift_oee():
         tzinfo=plant_timezone
     )
 
-    # Readings are stored in UTC; convert shift boundaries to UTC.
     shift_start = shift_start.astimezone(timezone.utc)
     shift_end = shift_end.astimezone(timezone.utc)
 
@@ -128,7 +131,6 @@ def view_shift_oee():
     first_reading = datetime.fromisoformat(machine_readings[0]["ts"])
     last_reading = datetime.fromisoformat(machine_readings[-1]["ts"])
 
-    # Use only the part of the shift covered by available readings.
     available_start = max(shift_start, first_reading)
     available_end = min(
         shift_end,

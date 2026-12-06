@@ -1,9 +1,7 @@
-
 from .storage import load_json, save_json
 from .stops import detect_stops
 from .gaps import detect_data_gaps
 from .counters import calculate_production_counts
-
 
 def generate_stop_records():
     existing_events = load_json("machine_events.json")

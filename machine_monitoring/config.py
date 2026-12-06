@@ -1,4 +1,3 @@
-
 # Machine data collection configuration
 
 # Sampling interval in seconds

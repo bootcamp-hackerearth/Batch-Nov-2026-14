@@ -9,5 +9,6 @@ __pycache__/
 /data/machine_events.json
 /data/machine_gaps.json
 /data/counter_events.json
+/data/machine_readings.json
 
 .pytest_cache/

@@ -39,12 +39,14 @@ def test_oee_calculation_t01():
         {
             "stop_id": 1,
             "machine_id": "M-001",
+            "start_ts": (start_time + timedelta(seconds=24000)).isoformat(),
+            "end_ts": (start_time + timedelta(seconds=27000)).isoformat(),
             "duration_s": 3000,
             "is_minor": False
         }
     ]
 
-    result = calculate_oee(machine, readings, stop_events)
+    result = calculate_oee(machine, readings, stop_events, [])
 
     assert result["planned_production_time_min"] == 450.0
     assert result["run_time_min"] == 400.0

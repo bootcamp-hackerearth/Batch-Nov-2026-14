@@ -1,6 +1,5 @@
-
 from machine_monitoring.storage import load_json
-
+from .validation import validate_machine_id
 
 def view_machines():
     machines = load_json("machines.json", [])
@@ -25,6 +24,9 @@ def view_production_records():
         return
 
     machine_id = input("\nEnter Machine ID: ").strip().upper()
+
+    if not validate_machine_id(machine_id):
+        return
 
     machine_readings = [
         reading for reading in readings

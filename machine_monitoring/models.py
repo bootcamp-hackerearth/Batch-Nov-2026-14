@@ -1,9 +1,6 @@
-
 from dataclasses import dataclass
 from datetime import datetime
-
 from .config import MACHINE_STATES, MINOR_STOP_SECONDS
-
 
 @dataclass
 class Machine:
