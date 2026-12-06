@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from .config import SAMPLE_INTERVAL_SECONDS
 from .counters import calculate_production_counts
+from .decorators import log_execution_time
 
 def calculate_gap_time(
     machine_id: str,
@@ -97,7 +98,7 @@ def calculate_oee_metrics(
         "oee": round(oee * 100, 1)
     }
 
-
+@log_execution_time("Shift OEE Calculation")
 def calculate_shift_oee(
     machine: dict,
     readings: list[dict],
