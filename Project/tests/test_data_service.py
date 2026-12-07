@@ -1,6 +1,6 @@
 from datetime import datetime
-from Project.src.models.machine_event import MachineEvent
-from Project.src.services.data_service import DataService
+from src.models.machine_event import MachineEvent
+from src.services.data_service import DataService
 
 
 def test_save_and_load_events(tmp_path):

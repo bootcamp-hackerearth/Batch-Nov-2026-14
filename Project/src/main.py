@@ -1,7 +1,8 @@
 import json
+import time
 from datetime import timedelta
 
-from src.config import plant_now
+from src.config import MAX_SAMPLE_SLIP_SECONDS, plant_now
 from src.models.machine_event import MachineEvent
 from src.services.data_service import DataService
 from src.services.machine_service import MachineService
@@ -252,15 +253,73 @@ def _display_dashboard(
 def _collect_machine_data(
     simulator,
     collected_readings,
-    data_service
+    data_service,
+    oee_service
 ):
-    readings = simulator.collect_readings(10)
+    now = plant_now()
+    shift_start = _next_shift_start(now, oee_service)
+
+    wait_seconds = max(0, (shift_start - now).total_seconds())
+    if wait_seconds:
+        print(
+            "Waiting for the next shift to begin at "
+            f"{shift_start.isoformat()}."
+        )
+        time.sleep(wait_seconds)
+
+    duration_seconds = oee_service.SHIFT_DURATION_MINUTES * 60
+    print("Collecting readings for the full 8-hour shift.")
+    readings = simulator.collect_readings(duration_seconds)
     collected_readings.extend(readings)
+    data_service.save_readings(collected_readings)
+    print("Shift readings saved.")
     if simulator.integrity_alerts:
         data_service.save_events(simulator.integrity_alerts)
         print(
             "Sampling integrity alerts recorded: "
             f"{len(simulator.integrity_alerts)}"
+        )
+
+
+def _next_shift_start(now, oee_service):
+    current_shift = oee_service.get_shift_window(now)
+    shift_start = current_shift["start"]
+    if (now - shift_start).total_seconds() > MAX_SAMPLE_SLIP_SECONDS:
+        return current_shift["end"]
+    return shift_start
+
+
+def _display_demo_shift(machine_service, oee_service):
+    if not machine_service.machines:
+        print("Register a machine before generating demo data.")
+        return
+
+    demo_start = _next_shift_start(plant_now(), oee_service)
+    demo_simulator = SimulatorService(machine_service)
+    readings = demo_simulator.collect_readings(
+        oee_service.SHIFT_DURATION_MINUTES * 60,
+        virtual_start=demo_start,
+        assume_running=True
+    )
+    timestamp = readings[-1].timestamp
+
+    print(
+        "\nDEMO SHIFT OEE "
+        "(simulated; machines assumed RUN; not saved)"
+    )
+    for machine_id, machine in machine_service.machines.items():
+        result = oee_service.calculate_oee_from_readings(
+            readings=readings,
+            machine_id=machine_id,
+            timestamp=timestamp,
+            ideal_cycle_time=machine.ideal_cycle_s
+        )
+        print(f"\n{machine.machine_name} ({machine_id})")
+        for key in ("availability", "performance", "quality", "oee"):
+            print(f"{key.title()}: {result[key]:.2f}%")
+        print(
+            f"Output: {result['total_count']} total, "
+            f"{result['good_count']} good"
         )
 
 
@@ -307,7 +366,8 @@ def main():
         "4": lambda: _collect_machine_data(
             simulator,
             collected_readings,
-            data_service
+            data_service,
+            oee_service
         ),
         "5": lambda: _save_project_data(
             data_service,
@@ -343,7 +403,11 @@ def main():
             stop_service,
             classifications
         ),
-        "11": lambda: _register_machine(machine_service)
+        "11": lambda: _register_machine(machine_service),
+        "12": lambda: _display_demo_shift(
+            machine_service,
+            oee_service
+        )
     }
 
     while True:
@@ -351,7 +415,7 @@ def main():
         print("1. Display All Machines")
         print("2. Start Machine")
         print("3. Stop Machine")
-        print("4. Collect Machine Data (10 seconds)")
+        print("4. Collect Machine Data (next full 8-hour shift)")
         print("5. Save Machine Data")
         print("6. Calculate Shift OEE")
         print("7. List Stops")
@@ -359,6 +423,7 @@ def main():
         print("9. List Data Gaps")
         print("10. Dashboard (OEE and 7-day Stop Pareto)")
         print("11. Register Machine")
+        print("12. Generate Demo Shift OEE (instant, not saved)")
         print("0. Exit")
 
         choice = input("\nSelect an option: ").strip()

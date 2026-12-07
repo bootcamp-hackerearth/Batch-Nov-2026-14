@@ -1,8 +1,8 @@
 
 import pytest
-from Project.src.models.machine import Machine
-from Project.src.services.machine_service import MachineService
-from Project.src.utils.exceptions import (
+from src.models.machine import Machine
+from src.services.machine_service import MachineService
+from src.utils.exceptions import (
     MachineAlreadyRunningError,
     MachineNotRunningError
 )

@@ -1,7 +1,7 @@
 
 import pytest
 
-from Project.src.services.oee_service import OEEService
+from src.services.oee_service import OEEService
 
 
 def test_oee_calculation():
@@ -42,8 +42,8 @@ def test_invalid_planned_time():
         )
 
 from datetime import datetime, timedelta
-from Project.src.models.machine_reading import MachineReading
-from Project.src.services.oee_service import OEEService
+from src.models.machine_reading import MachineReading
+from src.services.oee_service import OEEService
 
 
 def create_shift_readings(machine_id="M001"):

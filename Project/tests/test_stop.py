@@ -2,9 +2,9 @@
 import pytest
 from datetime import datetime, timedelta
 
-from Project.src.services.oee_service import OEEService
-from Project.src.services.stop_service import StopService
-from Project.src.models.machine_reading import MachineReading
+from src.services.oee_service import OEEService
+from src.services.stop_service import StopService
+from src.models.machine_reading import MachineReading
 
 
 # Existing OEE tests

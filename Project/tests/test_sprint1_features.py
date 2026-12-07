@@ -2,18 +2,20 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from Project.src.main import (
+from src.main import (
     _classify_stop,
+    _collect_machine_data,
+    _display_demo_shift,
     _display_data_gaps,
     _display_dashboard,
     _display_stops
 )
-from Project.src.models.machine_reading import MachineReading
-from Project.src.services.data_service import DataService
-from Project.src.services.machine_service import MachineService
-from Project.src.services.oee_service import OEEService
-from Project.src.services.simulator_service import SimulatorService
-from Project.src.services.stop_service import StopService
+from src.models.machine_reading import MachineReading
+from src.services.data_service import DataService
+from src.services.machine_service import MachineService
+from src.services.oee_service import OEEService
+from src.services.simulator_service import SimulatorService
+from src.services.stop_service import StopService
 
 
 def make_reading(state, second, machine_id="M001"):
@@ -27,11 +29,14 @@ def make_reading(state, second, machine_id="M001"):
 
 
 def test_simulator_collects_states_counts_and_good_counts(monkeypatch):
-    from Project.src.services.machine_service import MachineService
+    from src.services.machine_service import MachineService
 
     monkeypatch.setattr("src.services.simulator_service.time.sleep", lambda _: None)
     machines = MachineService()
-    machine_id = machines.register_machine("Cutting Machine")
+    machine_id = machines.register_machine(
+        "Cutting Machine",
+        ideal_cycle_s=1
+    )
     machines.start_machine(machine_id)
 
     readings = SimulatorService(machines).collect_readings(2)
@@ -42,10 +47,144 @@ def test_simulator_collects_states_counts_and_good_counts(monkeypatch):
     assert readings[-1].good_count == 2
 
 
-def test_simulator_records_integrity_alert_when_sampling_slips(monkeypatch):
-    from Project.src.services.machine_service import MachineService
+def test_simulator_records_each_machine_state(monkeypatch):
+    from src.services.machine_service import MachineService
 
-    times = iter((0.0, 0.0, 0.0, 3.0))
+    monkeypatch.setattr("src.services.simulator_service.time.sleep", lambda _: None)
+    machines = MachineService()
+    running_id = machines.register_machine(
+        "Running Machine",
+        ideal_cycle_s=1
+    )
+    stopped_id = machines.register_machine("Stopped Machine")
+    machines.start_machine(running_id)
+    machines.start_machine(stopped_id)
+    machines.stop_machine(stopped_id)
+
+    readings = SimulatorService(machines).collect_readings(2)
+
+    assert [reading.state for reading in readings if reading.machine_id == running_id] == [
+        "RUN",
+        "RUN"
+    ]
+    assert [reading.state for reading in readings if reading.machine_id == stopped_id] == [
+        "STOP",
+        "STOP"
+    ]
+    assert all(
+        reading.part_count == 0
+        for reading in readings
+        if reading.machine_id == stopped_id
+    )
+
+
+def test_full_shift_collection_is_saved(monkeypatch):
+    now = datetime(2026, 12, 3, 6, 0)
+    monkeypatch.setattr("src.main.plant_now", lambda: now)
+
+    class FakeSimulator:
+        integrity_alerts = []
+
+        def collect_readings(self, duration_seconds):
+            self.duration_seconds = duration_seconds
+            return ["reading"]
+
+    class FakeDataService:
+        def save_readings(self, readings):
+            self.saved_readings = readings
+
+    simulator = FakeSimulator()
+    data_service = FakeDataService()
+    collected_readings = []
+    oee_service = OEEService()
+    monkeypatch.setattr(
+        oee_service,
+        "get_shift_window",
+        lambda timestamp: {
+            "start": now,
+            "end": now + timedelta(hours=8)
+        }
+    )
+
+    _collect_machine_data(
+        simulator,
+        collected_readings,
+        data_service,
+        oee_service
+    )
+
+    assert simulator.duration_seconds == 8 * 60 * 60
+    assert collected_readings == ["reading"]
+    assert data_service.saved_readings == ["reading"]
+
+
+def test_full_shift_simulation_produces_expected_oee(monkeypatch, capsys):
+    from src.services.machine_service import MachineService
+
+    start = datetime(2026, 12, 3, 6, 0)
+    sample_seconds = iter(range(8 * 60 * 60))
+    monkeypatch.setattr(
+        "src.services.simulator_service.plant_now",
+        lambda: start + timedelta(seconds=next(sample_seconds))
+    )
+    monkeypatch.setattr("src.services.simulator_service.time.sleep", lambda _: None)
+
+    machines = MachineService()
+    machine_id = machines.register_machine(
+        "Cutting Machine",
+        ideal_cycle_s=60
+    )
+    machines.start_machine(machine_id)
+    readings = SimulatorService(machines).collect_readings(8 * 60 * 60)
+    capsys.readouterr()
+
+    result = OEEService().calculate_oee_from_readings(
+        readings=readings,
+        machine_id=machine_id,
+        timestamp=readings[-1].timestamp,
+        ideal_cycle_time=60
+    )
+
+    assert result["total_count"] == 480
+    assert result["good_count"] == 432
+    assert result["performance"] == pytest.approx(100)
+    assert result["quality"] == pytest.approx(90)
+    assert result["oee"] == pytest.approx(90)
+
+
+def test_demo_shift_is_instant_and_does_not_change_machine_state(
+    monkeypatch,
+    capsys
+):
+    from src.services.machine_service import MachineService
+
+    start = datetime(2026, 12, 3, 6, 0)
+    monkeypatch.setattr("src.main.plant_now", lambda: start)
+    monkeypatch.setattr(
+        "src.services.simulator_service.time.sleep",
+        lambda _: pytest.fail("Demo collection must not sleep")
+    )
+    machines = MachineService()
+    machine_id = machines.register_machine(
+        "Presentation Machine",
+        ideal_cycle_s=60
+    )
+    initial_status = machines.machines[machine_id].status
+
+    _display_demo_shift(machines, OEEService())
+    output = capsys.readouterr().out
+
+    assert "DEMO SHIFT OEE" in output
+    assert "machines assumed RUN; not saved" in output
+    assert "Performance: 100.00%" in output
+    assert "Oee: 90.00%" in output
+    assert machines.machines[machine_id].status == initial_status
+
+
+def test_simulator_records_integrity_alert_when_sampling_slips(monkeypatch):
+    from src.services.machine_service import MachineService
+
+    times = iter((0.0, 0.0, 0.0, 3.0, 3.0))
     monkeypatch.setattr(
         "src.services.simulator_service.time.monotonic",
         lambda: next(times)

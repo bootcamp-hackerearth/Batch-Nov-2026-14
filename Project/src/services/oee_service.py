@@ -271,7 +271,7 @@ class OEEService:
                 continue
 
             # Data gap: exclude unknown time.
-            if interval >= self.MAX_READING_INTERVAL_SECONDS:   
+            if interval > self.MAX_READING_INTERVAL_SECONDS:
                 if current_stop_duration > 0:
                     stop_type = self.classify_stop(
                         current_stop_duration

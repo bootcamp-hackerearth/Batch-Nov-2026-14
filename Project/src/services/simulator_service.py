@@ -1,5 +1,6 @@
 
 import time
+from datetime import timedelta
 
 from src.config import MAX_SAMPLE_SLIP_SECONDS, plant_now
 from src.models.machine_event import MachineEvent
@@ -14,7 +15,13 @@ class SimulatorService:
         self._run_seconds = {}
         self.integrity_alerts = []
 
-    def collect_readings(self, duration_seconds=10):
+    def collect_readings(
+        self,
+        duration_seconds=10,
+        *,
+        virtual_start=None,
+        assume_running=False
+    ):
         if duration_seconds < 1:
             raise ValueError("Collection duration must be at least one second")
 
@@ -24,8 +31,12 @@ class SimulatorService:
         for machine_id in self.machine_service.machines:
             self.part_counts.setdefault(machine_id, 0)
             self.good_counts.setdefault(machine_id, 0)
+            self._run_seconds.setdefault(machine_id, 0)
 
-        print("\nStarting machine data collection...")
+        if virtual_start is None:
+            print("\nStarting machine data collection...")
+        else:
+            print("\nGenerating virtual presentation data...")
 
         previous_sample_at = None
         next_sample_at = time.monotonic()
@@ -44,18 +55,21 @@ class SimulatorService:
                         )
                     )
 
-            timestamp = plant_now()
+            timestamp = (
+                plant_now()
+                if virtual_start is None
+                else virtual_start + timedelta(seconds=second)
+            )
             for machine_id, machine in self.machine_service.machines.items():
+                state = "RUN" if assume_running else machine.status
 
-                state = machine.status
-
-            if state == "RUN":
-                self._run_seconds[machine_id] += 1
-                cycle_time = max(1, round(machine.ideal_cycle_s))
-                if self._run_seconds[machine_id] % cycle_time == 0:
-                    self.part_counts[machine_id] += 1
-                    if self.part_counts[machine_id] % 10 != 0:
-                        self.good_counts[machine_id] += 1
+                if state == "RUN":
+                    self._run_seconds[machine_id] += 1
+                    cycle_time = max(1, round(machine.ideal_cycle_s))
+                    if self._run_seconds[machine_id] % cycle_time == 0:
+                        self.part_counts[machine_id] += 1
+                        if self.part_counts[machine_id] % 10 != 0:
+                            self.good_counts[machine_id] += 1
 
                 reading = MachineReading(
                     machine_id=machine_id,
@@ -67,22 +81,33 @@ class SimulatorService:
 
                 readings.append(reading)
 
-                rejected = (
-                    self.part_counts[machine_id]
-                    - self.good_counts[machine_id]
-                )
+                if (
+                    second == 0
+                    or second == duration_seconds - 1
+                    or (
+                        virtual_start is None
+                        and second % 60 == 0
+                    )
+                ):
+                    rejected = (
+                        self.part_counts[machine_id]
+                        - self.good_counts[machine_id]
+                    )
 
-                print(
-                    f"{machine_id} | {state} | "
-                    f"Total: {self.part_counts[machine_id]} | "
-                    f"Good: {self.good_counts[machine_id]} | "
-                    f"Rejected: {rejected}"
-                )
+                    print(
+                        f"{machine_id} | {state} | "
+                        f"Total: {self.part_counts[machine_id]} | "
+                        f"Good: {self.good_counts[machine_id]} | "
+                        f"Rejected: {rejected}"
+                    )
 
             previous_sample_at = sample_started_at
             next_sample_at += 1
-            if second < duration_seconds - 1:
+            if virtual_start is None:
                 time.sleep(max(0, next_sample_at - time.monotonic()))
 
-        print("\nData collection completed!")
+        if virtual_start is None:
+            print("\nData collection completed!")
+        else:
+            print("\nVirtual demo data generated.")
         return readings
