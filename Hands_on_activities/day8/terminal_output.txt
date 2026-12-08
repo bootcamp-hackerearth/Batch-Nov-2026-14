@@ -1,0 +1,174 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day8> python day8_assignment1_params.py
+========================================
+=== greet ===
+Hello, Alice!
+Hi, Bob!
+Hello, Charlie.
+Hey, Diana~
+
+=== summarise ===
+Values: count=4, avg=77.50, min=55.00, max=92.00
+Scores: count=2, avg=65.00, min=60.00, max=70.00
+Totals: count=1, avg=100, min=100, max=100
+ValueError: summarise() requires at least one value.
+
+=== build_record ===
+{'name': 'Alice', 'score': 92, 'city': 'Chennai', 'grade': 'A'}
+True
+
+=== call_all ===
+['1', 1.0, True]
+[42]
+
+=== forward (stretch) ===
+a=1
+m=42
+z=99
+
+=== call_with_extras (stretch) ===
+active=True
+count=3
+label=demo
+region=IN
+source=call_with_extras
+version=1.0
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day8> python day8_assignment2_scope_hof.py
+========================================
+=== Snippet A output ===
+enclosing
+enclosing
+global
+
+=== add_global (Version 1) ===
+105
+115
+
+=== add_pure (Version 2 — preferred) ===
+returned: 105
+
+=== apply ===
+[2, 4, 6, 8]
+
+=== compose ===
+11
+
+=== build_pipeline ===
+6
+
+=== run_operation ===
+14
+16
+-9
+3
+None
+
+=== memoize (stretch) vs lru_cache ===
+27
+27
+64
+CacheInfo(hits=1, misses=1, maxsize=256, currsize=1)
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day8> python day8_assignment3_lambda.py
+========================================
+=== 1. Sorted by score descending ===
+  Alice: 92
+  Diana: 88
+  Frank: 85
+  Charlie: 78
+  Bob: 55
+  Eve: 42
+
+=== 2. City asc, score desc within city ===
+  Bangalore    Diana      88
+  Chennai      Alice      92
+  Chennai      Frank      85
+  Chennai      Charlie    78
+  Mumbai       Bob        55
+  Mumbai       Eve        42
+
+=== 3. Highest and lowest score ===
+  Highest: Alice (92)
+  Lowest:  Eve (42)
+
+=== 4. Grade A or B only ===
+  Alice: grade A
+  Charlie: grade B
+  Diana: grade A
+  Frank: grade B
+
+=== 5. Formatted lines (sorted by name) ===
+  Alice: 92 (A)
+  Bob: 55 (C)
+  Charlie: 78 (B)
+  Diana: 88 (A)
+  Eve: 42 (D)
+  Frank: 85 (B)
+
+=== Stretch: leaderboard ===
+  By score descending:
+    Alice: 92
+    Diana: 88
+    Frank: 85
+    Charlie: 78
+    Bob: 55
+    Eve: 42
+  By name ascending:
+    Alice
+    Bob
+    Charlie
+    Diana
+    Eve
+    Frank
+  By city ascending:
+    Bangalore: Diana
+    Chennai: Alice
+    Chennai: Charlie
+    Chennai: Frank
+    Mumbai: Bob
+    Mumbai: Eve
+
+  STUDENTS[0] still: Alice
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day8> python day8_assignment4_closures.py
+========================================
+=== make_multiplier ===
+10
+15
+24
+
+=== make_validator ===
+valid
+score must be between 0 and 100
+score must be between 0 and 100
+valid
+age must be between 18 and 65
+
+=== make_accumulator ===
+10
+15
+35
+101
+36
+
+=== make_logger ===
+[INFO]: server started
+[ERROR]: CONNECTION LOST
+[DEBUG]: handler called
+[ERROR]: DISK FULL
+[INFO]: request complete
+
+=== memoised (stretch) ===
+16
+  [cache hit]  slow_square(4) → 16
+16
+49
+  [cache hit]  slow_square(7) → 49
+49
+  [cache hit]  slow_square(4) → 16
+16
+

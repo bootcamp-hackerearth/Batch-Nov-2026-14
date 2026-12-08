@@ -1,0 +1,65 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day11> python assignment1_inheritance.py
+========================================
+Scooter describe -> Ather 450X | 3 kWh battery | max 90 km/h
+isinstance ElectricScooter: True
+isinstance ElectricVehicle: True
+isinstance Vehicle:         True
+ElectricScooter.__mro__ -> (<class '__main__.ElectricScooter'>, <class '__main__.ElectricVehicle'>, <class '__main__.TagMixin'>, <class '__main__.Vehicle'>, <class 'object'>)
+
+EV tags -> ['zero-emission', 'fast-charge']
+ElectricVehicle.__mro__ -> (<class '__main__.ElectricVehicle'>, <class '__main__.TagMixin'>, <class '__main__.Vehicle'>, <class 'object'>)
+Plain Vehicle has add_tag? False
+
+Caught expected AttributeError from Stretch: 'BrokenElectricVehicle' object has no attribute 'make'
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day11> python assignment2_dunders.py
+========================================
+List of Money (uses __repr__) -> [Money(250.0, 'INR'), Money(99.5, 'INR'), Money(1200.0, 'INR')]
+Single Money str -> INR 250.00
+Sorted[0] -> Money(99.5, 'INR')
+Max note  -> Money(1200.0, 'INR')
+Caught expected cross-currency comparison error: Cannot compare different currencies: INR vs USD
+Money(100) + Money(50) -> Money(150.0, 'INR')
+
+len(w) -> 3
+'INR' in w -> True
+'USD' in w -> False
+w('INR') -> 1549.5
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day11> python assignment3_properties.py
+========================================
+Initial celsius -> 37.0
+Computed fahrenheit -> 98.6
+Caught expected ValueError: Temperature below absolute zero (-273.15°C): got -300
+Caught expected AttributeError on read-only fahrenheit: property 'fahrenheit' of 'Thermometer' object has no setter
+
+Thermometer.is_freezing(0) -> True
+t.is_freezing(25)          -> False
+LabThermometer.from_fahrenheit(212) -> LabThermometer(celsius=100.00, lab_id='LAB-01')
+type(lab_t) -> <class '__main__.LabThermometer'>
+
+Testing deleter on t.celsius:
+reading cleared
+After del t.celsius -> 0.0
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day11> python assignment4_abc.py
+========================================
+via email
+[EMAIL] Sprint review at 3pm
+deliver result -> True
+
+Caught expected TypeError instantiating PushNotifier: Can't instantiate abstract class PushNotifier without an implementation for abstract method 'send'
+
+--- Broadcasting ---
+via email
+[EMAIL] Deployment succeeded!
+via sms
+[SMS] Deployment succeeded!
+Successful deliveries -> 2
+
+Notifier.registry -> [<class '__main__.EmailNotifier'>, <class '__main__.SMSNotifier'>, <class '__main__.PushNotifier'>]
+

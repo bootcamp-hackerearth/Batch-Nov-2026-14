@@ -1,0 +1,149 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day7> python assignment1_dicts.py
+========================================
+=== get_config ===
+localhost
+None
+default
+
+=== update_config ===
+debug: False --> True
+port: 5000 --> 8080
+
+=== reset_config ===
+True
+False
+
+=== describe_config ===
+host = localhost (str)
+port = 8080 (int)
+max_connections = 100 (int)
+db_name = trainee_db (str)
+
+=== register_service (stretch) ===
+new
+exists
+{'auth': {'endpoints': []}}
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day7> python assignment2_dict_patterns.py
+========================================
+=== get_average ===
+86.0
+62.3
+
+=== top_week ===
+('week2', 92)
+('week3', 95)
+
+=== add_score ===
+{'week1': 88, 'week2': 92, 'week3': 78, 'week4': 95}
+
+=== safe_nested_get ===
+88
+0
+-1
+
+=== averages_dict ===
+{'T001': 88.2, 'T002': 62.3, 'T003': 90.7, 'T004': 51.0}
+
+=== dept_filter ===
+{'T003': 'Sneha', 'T004': 'Aditya'}
+
+=== score_lookup ===
+  Priya: {'week1': 88, 'week2': 92, 'week3': 78, 'week4': 95}
+  Rohan: {'week1': 55, 'week2': 62, 'week3': 70}
+  Sneha: {'week1': 90, 'week2': 87, 'week3': 95}
+  Aditya: {'week1': 45, 'week2': 50, 'week3': 58}
+
+=== top_performers ===
+{'T001': 88.2, 'T003': 90.7}
+
+=== merge_and_override (stretch) ===
+{'a': 1, 'b': 10, 'c': 3}
+{'a': 1, 'b': 2}
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day7> python assignment3_collections.py
+========================================
+=== trainee_modules ===
+  Alice: ['Python', 'Git']
+  Bob: ['Git', 'Python']
+  Charlie: ['Python', 'Git']
+  Diana: ['Python', 'Git']
+  Eve: ['Python', 'Git']
+
+=== pass_by_module ===
+  Python: {'Alice', 'Charlie', 'Diana'}
+  Git: {'Alice', 'Charlie'}
+
+=== outcome_counts ===
+  Python: Counter({'pass': 3, 'fail': 2})
+  Git: Counter({'fail': 3, 'pass': 2})
+
+=== top_modules (n=2) ===
+[('Python', 5), ('Git', 5)]
+
+=== counter_word_analysis (stretch) ===
+  Only in A: {'quick': 1, 'brown': 1, 'jumps': 1, 'lazy': 1}
+  Only in B: {'the': 1, 'ran': 1, 'hill': 1, 'and': 1, 'followed': 1}
+  In both  : {'the': 2, 'fox': 1, 'over': 1, 'dog': 1}
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day7> python assignment4_sets.py
+========================================
+=== unique_cities ===
+['Bangalore', 'Chennai', 'Mumbai']
+
+=== fast_lookup ===
+True
+False
+
+=== safe_discard_all ===
+{1, 3, 5}
+
+=== users_with_permission ===
+{'alice', 'eve'}
+
+=== users_with_all ===
+{'alice', 'diana'}
+
+=== users_with_any ===
+{'alice', 'eve', 'diana'}
+
+=== missing_permissions ===
+{'admin', 'delete'}
+
+=== can_elevate ===
+True
+False
+False
+
+=== effective_permissions (stretch) ===
+  alice: ['admin', 'delete', 'read', 'write']
+  bob: ['read', 'write']
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day7> python assignment5_tuples.py
+========================================
+=== parse_record ===
+('Alice', 92)
+('Bob', 55)
+ValueError: Expected 'Name:score' format, got: 'BadInput'
+
+=== classify ===
+TraineeResult(name='Alice', score=92, grade='A', status='pass')
+Alice A pass
+Alice 92
+{'name': 'Alice', 'score': 92, 'grade': 'A', 'status': 'pass'}
+
+=== from_pairs ===
+  Alice      score= 92  grade=A  status=pass
+  Bob        score= 55  grade=D  status=fail
+  Charlie    score= 78  grade=B  status=pass
+  Diana      score= 45  grade=F  status=fail
+
+=== Stretch: extended unpacking ===
+first=92, last=67, middle=[55, 78, 88, 96, 45]
+After swap: a=20, b=10
+

@@ -1,0 +1,105 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day4> python assignment1_setup.py
+========================================
+=== Environment Information ===
+Python: 3.13.14
+pip: 26.3
+Environment: virtual environment active
+
+=== Labels and Object Identity ===
+id(a): 2718866889280
+id(b): 2718866889280
+id(a) == id(b): True
+After modifying through 'a':
+a = [99, 2, 3]
+b = [99, 2, 3]
+
+=== Mutable Default Argument Bug ===
+Call 1: ['Alice']
+Call 2: ['Alice', 'Bob']
+
+=== Fixed Mutable Default ===
+Call 1: ['Alice']
+Call 2: ['Bob']
+
+=== Optional Stretch: Reference Count ===
+Reference count with two names: 3
+Reference count after deleting b: 2
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day4> python assignment2_numeric.py
+========================================
+=== Batch Fee Calculator ===
+Total fee: ₹13,500.00
+Split fee: (Decimal('3375'), Decimal('0'))
+Formatted fee: ₹13,500.00
+
+=== Division Behaviour ===
+Expression  /              //        
+-------------------------------------
+7/2         3.500          3         
+7/3         2.333          2         
+-7/2        -3.500         -4        
+-7/3        -2.333         -3        
+100/3       33.333         33        
+
+=== Optional Stretch: Decimal Precision ===
+Default precision: 28
+Precision 5: 0.14286
+Precision 50: 0.14285714285714285714285714285714285714285714285714
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day4> python assignment3_strings.py
+========================================
+=== Name Formatting ===
+Alice Smith
+Bob Jones
+Charlie
+
+=== Email Validation ===
+True
+False
+False
+
+=== Truncation ===
+Hello...
+Hi
+
+=== Email Domain ===
+ust.com
+
+=== Trainee Table ===
+Rank Name               Email                     Score
+---- ------------------ ------------------------- ----
+   1 Alice Smith        alice@ust.com               92
+   2 Bob Jones          bob@gmail.com               55
+
+=== Optional Stretch: Sort by Score ===
+Rank Name               Email                     Score
+---- ------------------ ------------------------- ----
+   1 Alice Smith        alice@ust.com               92
+   2 Bob Jones          bob@gmail.com               55
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day4> python assignment4_booleans.py
+========================================
+=== Empty Input Checks ===
+True
+True
+True
+False
+
+=== Display Name ===
+Anonymous
+Anonymous
+Bob
+
+=== Passing Count ===
+5
+
+=== Safe Trainee Lookup ===
+{'name': 'Alice', 'score': 92}
+None
+Alice: 92 (PASS)
+charlie not found in the batch
+

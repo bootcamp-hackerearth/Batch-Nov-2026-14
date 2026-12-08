@@ -1,0 +1,51 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day9> python assignment1_hofs.py
+========================================
+parse(' alice : 92') -> ('Alice', 92)
+pipeline(RAW) -> [('Alice', 92), ('Charlie', 78), ('Diana', 92)]
+leaderboard(...) -> [('Alice', 92), ('Diana', 92), ('Charlie', 78)]
+top_and_bottom(...) -> ('Alice', 'Charlie')
+Total passing score -> 262
+Curved passing scores -> [97, 83, 97]
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day9> python assignment2_decorators.py
+========================================
+decorating slow_add
+--- Starting main execution ---
+>>> calling greet
+Hello!
+<<< greet done
+>>> calling farewell
+Goodbye!
+<<< farewell done
+slow_add took 0.2002s
+Result: 7
+my_func.calls -> 3
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day9> python assignment3_wraps.py
+========================================
+Without @wraps: wrapper / None
+With @wraps:    grade / Convert a score to a letter grade.
+
+--- Testing @repeat(times=3) ---
+ping!
+ping!
+ping!
+
+--- Testing stacked decorators ---
+Labeling: OK
+Labeling: OK
+[OK]
+Caught expected error from label(""): First positional argument cannot be an empty string
+
+--- Testing Stretch reversed order ---
+Caught expected error from label_reversed(""): First positional argument cannot be an empty string
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day9> python assignment4_typehints.py
+========================================
+summarise(from_rows(RAW)) -> {'count': 5.0, 'mean': 72.4, 'best': 92.0}
+Runtime crash on summarise("oops"): not enough values to unpack (expected 2, got 1)
+

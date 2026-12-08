@@ -1,0 +1,54 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day10> python assignment1_classes.py
+========================================
+b1.__dict__ -> {'title': 'Fluent Python', 'author': 'Ramalho', 'pages': 792}
+b2.__dict__ -> {'title': 'Clean Code', 'author': 'Martin', 'pages': 464}
+b3.__dict__ -> {'title': 'Designing Data-Intensive Applications', 'author': 'Kleppmann', 'pages': 616}
+
+After updating b1.pages to 800:
+b1.pages: 800 | b2.pages: 464 | b3.pages: 616
+
+Dot call:   'Fluent Python' by Ramalho (800 pages)
+Class call: 'Fluent Python' by Ramalho (800 pages)
+
+Caught expected TypeError: BrokenGreeter.say_hi() takes 0 positional arguments but 1 was given
+FixedGreeter output: Hi!
+Estimated reading time for Clean Code: 9.28 hours
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day10> python assignment2_attributes.py
+========================================
+After class update -> a: 0.04 | b: 0.04
+a.interest_rate -> 0.05
+b.interest_rate -> 0.04
+a.__dict__ -> {'owner': 'Alice', 'balance': 1000.0, 'interest_rate': 0.05}
+BankAccount.total_accounts -> 2
+
+BuggyPlaylist leak -> p_bug2.songs: ['Eye of the Tiger']
+Fixed Playlist -> p1.songs: ['Eye of the Tiger'] | p2.songs: []
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day10> python assignment3_methods.py
+========================================
+Initially empty? True
+Removed USB-C Cable: True
+Removed Non-Existent Item: False
+Items: 2 | Total: 1,150.00
+After 10% discount -> Items: 2 | Total: 1,035.00
+Caught expected error in add(): Price must be positive, got -50.0
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day10> python assignment4_pillers.py
+========================================
+Target: 22.5°C (3 changes recorded)
+[18.0, 21.0, 22.5]
+Mangled attribute in dir(t): ['_history']
+
+--- Polymorphic Shapes ---
+Circle(radius=2) -> area 12.57
+Rectangle(3x4) -> area 12.00
+Triangle(base=6, height=2) -> area 6.00
+total_area -> 30.57
+total_area with Square(4) -> 46.57
+Caught expected validation error: radius must be > 0, got -3
+

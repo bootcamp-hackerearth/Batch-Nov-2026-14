@@ -1,0 +1,42 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day5> python assignment1_conditionals.py
+========================================
+Shipping: 50.0
+Shipping: 120.0
+Shipping: 560.0
+Traffic: Go
+Emergency: Yield to emergency vehicle
+User: valid
+User with name: valid
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day5> python assignment2_for_loops.py
+========================================
+Sprint report:
+Sprint 1 · Task 1: Git setup — [DONE]
+Sprint 1 · Task 2: Venv config — [DONE]
+Fibonacci: [0, 1, 1, 2, 3, 5, 8, 13]
+Leaderboard:
+🥇 Rank 1: Bob      — 92 pts
+🥈 Rank 2: Charlie  — 85 pts
+🥉 Rank 3: Alice    — 78 pts
+     Rank 4: Diana    — 61 pts
+Dictionary leaderboard:
+🥇 Rank 1: Bob      — 92 pts
+🥈 Rank 2: Alice    — 78 pts
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day5> python assignment3_while_loops.py
+========================================
+Classification: {'high': 2, 'medium': 1, 'low': 1, 'skipped': 3}
+Attempt 1 failed: temporary failure. Retrying in 0.0s...
+Attempt 2 failed: temporary failure. Retrying in 0.0s...
+Retry result: Operation succeeded
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day5> python assignment4_comprehensions.py
+========================================
+Task 1: {'cleaned_names': ['Priya', 'Rahul', 'Sneha', 'Arjun', 'Meera'], 'enrolled_scores': [88, 54, 73, 47], 'passed_lookup': {'Priya': 88, 'Arjun': 73}, 'unique_cities': {'Mumbai', 'Bangalore', 'Chennai'}, 'statuses': [('Priya', 'PASS'), ('Rahul', 'FAIL'), ('Arjun', 'PASS'), ('Meera', 'FAIL')]}
+Task 2: {'total_score': 262, 'passed_count': 2, 'average_score': 65.5, 'all_names_long': True, 'any_score_90_or_above': False}
+Task 3: {'long_words': ['QUICK', 'BROWN', 'JUMPS'], 'certificate_status': {'Priya': 'certificate', 'Rahul': 'remediation', 'Arjun': 'certificate', 'Meera': 'remediation'}, 'trainee_modules': [('Alice', 'Git'), ('Alice', 'Python'), ('Bob', 'Git'), ('Bob', 'Agile')], 'trainee_modules_loop': [('Alice', 'Git'), ('Alice', 'Python'), ('Bob', 'Git'), ('Bob', 'Agile')]}
+

@@ -1,0 +1,119 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day12> python assignment1_catching.py
+========================================
+ValueError: invalid literal for int() with base 10: 'not-a-number'
+TypeError: object of type 'int' has no len()
+KeyError: 'missing'
+IndexError: list index out of range
+AttributeError: 'str' object has no attribute 'append'
+FileNotFoundError: [Errno 2] No such file or directory: 'missing_file.txt'
+LookupError caught both: 'missing'
+LookupError caught both: list index out of range
+
+--- Good file ---
+3 scores loaded
+closed
+[92, 55, 78]
+
+--- Corrupt file ---
+corrupt file: invalid literal for int() with base 10: 'not-a-score'
+closed
+[]
+
+--- Missing file ---
+Caller handled missing file: [Errno 2] No such file or directory: 'missing.txt'
+
+--- Retry demonstration ---
+corrupt file: invalid literal for int() with base 10: 'not-a-score'
+closed
+Retrying (2/3)...
+corrupt file: invalid literal for int() with base 10: 'not-a-score'
+closed
+Retrying (3/3)...
+corrupt file: invalid literal for int() with base 10: 'not-a-score'
+closed
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day12> python assignment2_raising.py
+========================================
+--- Percentage validation ---
+85.5
+ValueError: percentage must be between 0 and 100; got 120.0
+
+--- Withdraw demonstration ---
+Remaining balance: 70.0
+ValueError: withdrawal amount cannot be negative; got -5.0
+ValueError: insufficient funds: balance 100.0, requested 250.0
+
+--- Chained config error ---
+Original cause: ValueError: not enough values to unpack (expected 2, got 1)
+New exception: RuntimeError: config line invalid: broken-line
+
+--- Quiet config error ---
+RuntimeError: config line invalid: broken-line
+
+--- Audit decorator and bare raise ---
+FAILED in divide_values
+Caller received original ZeroDivisionError: float division by zero
+
+--- Incorrect handler ordering ---
+Parent Exception handler executed.
+
+--- Correct handler ordering ---
+Specific ValueError handler executed first.
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day12> python assignment3_hierarchy.py
+========================================
+--- Valid transfer ---
+{'A1': 200.0, 'A2': 200.0, 'A3': 50.0}
+
+--- Insufficient funds and invalid account ---
+Insufficient funds: balance=200.0, requested=500.0
+Bank family catch: InvalidAccountError: unknown account 'XX'
+
+--- Daily limit ---
+DailyLimitError: transfer exceeds daily limit of 25000
+
+--- Good account data ---
+{'A1': 500.5, 'A2': 1200.0}
+
+--- Corrupt account data ---
+Family catch: AccountDataError: invalid account data line: 'broken-row'
+Underlying cause: ValueError: not enough values to unpack (expected 2, got 1)
+API response: {'error': 'AccountDataError', 'message': "invalid account data line: 'broken-row'"}
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day12> python assignment4_contextmanagers.py
+========================================
+--- Class stopwatch: clean run ---
+class clean: 0.0020s [ok]
+Stored elapsed: 0.0020s
+
+--- Class stopwatch: failed run ---
+class failed: 0.0000s [FAILED]
+Outer handler received: demonstration error
+--- Successful transaction ---
+BEGIN
+Updating account records...
+COMMIT
+
+--- Failed transaction ---
+BEGIN
+ROLLBACK (ValueError)
+Outer handler received: ValueError: invalid transaction data
+
+--- Generator stopwatch: clean run ---
+generator clean: 0.0021s [teardown]
+
+--- Generator stopwatch: failed run ---
+generator failed: 0.0000s [teardown]
+Outer handler received: demonstration error
+--- Original try/except/pass version ---
+
+--- contextlib.suppress version ---
+Remaining settings: {}
+
+--- Stretch: Stopwatch result dictionary ---
+Elapsed from yielded dictionary: 0.0019s
+

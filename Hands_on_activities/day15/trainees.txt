@@ -1,0 +1,6 @@
+Alice: 92
+Bob: 55
+Charlie: 78
+Diana: 88
+bad-row-without-colon
+Evan: 61
