@@ -1,0 +1,42 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day16> python assignment_anatomy.py
+========================================
+=== OUTGOING REQUEST ANATOMY ===
+[Request Method]  GET
+[Request URL/Path] https://jsonplaceholder.typicode.com/posts/1
+[Request Headers] {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
+[Request Body]    None
+
+=== INCOMING RESPONSE ANATOMY ===
+[Status Line]     200 OK
+[Response Headers] {'Date': 'Wed, 09 Dec 2026 15:54:21 GMT', 'Content-Type': 'application/json; charset=utf-8', 'Transfer-Encoding': 'chunked', 'Connection': 'keep-alive', 'access-control-allow-credentials': 'true', 'Cache-Control': 'max-age=43200', 'etag': 'W/"124-yiKdLzqO5gfBrJFrcdJ8Yq0LGnU"', 'expires': '-1', 'pragma': 'no-cache', 'vary': 'Origin, Accept-Encoding', 'x-content-type-options': 'nosniff', 'x-powered-by': 'Express', 'x-ratelimit-limit': '3600000', 'x-ratelimit-remaining': '3599999', 'x-ratelimit-reset': '1790812826', 'Age': '27206', 'Nel': '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}', 'cf-cache-status': 'HIT', 'Report-To': '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=oYXmy1nGZbIBKShd3F%2BdATzoZ%2FPA07%2BfFHf3A5CvW6uVVtre4MeWyku7V9nV3xEZSP9E6XiQsoZrAd%2FSS5uctFJtfBKHRPbSs0BjbTjI9pEoqMJcy%2BdHqHMLWvhlJwCtWD8LSrMzoLpCqWXseO0E6Q0KeuNocfeGNWXL"}]}', 'Content-Encoding': 'gzip', 'Server': 'cloudflare', 'CF-RAY': 'a675301bb8d524f5-MAA', 'alt-svc': 'h3=":443"; ma=86400'}
+[Response Body]   {'userId': 1, 'id': 1, 'title': 'sunt aut facere repellat provident occaecati excepturi optio reprehenderit', 'body': 'quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto'}
+
+=== POST Content-Type COMPARISON ===
+With json= -> application/json
+With data= -> application/x-www-form-urlencoded
+
+=== STRETCH: CONTENT NEGOTIATION ===
+Sent Accept: application/xml
+Received Content-Type: application/json; charset=utf-8
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day16> python assignment2_methods_status.py
+========================================
+=== IDEMPOTENCY: GET vs POST ===
+GET 1 status: 200 | title: sunt aut facere repellat provident occaecati excepturi optio reprehenderit
+GET 2 status: 200 | title: sunt aut facere repellat provident occaecati excepturi optio reprehenderit
+POST 1 status: 201 | created id: 101
+POST 2 status: 201 | created id: 101
+
+=== TRIGGERING & CLASSIFYING STATUS CODES ===
+200 (2xx - OK: existing resource retrieved) -> success
+201 (2xx - Created: new resource created) -> success
+404 (4xx - Not Found: resource ID does not exist) -> client error
+500 (4xx - Bad Request: malformed JSON body) -> server error
+
+=== STRETCH: RETRY DECISIONS ===
+would_retry('GET', 503)  -> True
+would_retry('POST', 503) -> False
+would_retry('GET', 404)  -> False
+
