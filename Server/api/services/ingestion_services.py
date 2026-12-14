@@ -35,42 +35,31 @@ def validate_reading(reading):
     return True
 
 
-def ingest_readings(readings):
-    accepted = 0
-    rejected = 0
+def ingest_reading(reading):
+
+    if not validate_reading(reading):
+        return {"accepted": 0, "rejected": 1}
 
     try:
-        for reading in readings:
+        machine_id = reading["machine_id"]
 
-            if not validate_reading(reading):
-                rejected += 1
-                continue
+        machine = db.session.get(Machine, machine_id)
 
-            machine_id = reading["machine_id"]
+        if machine is None:
+            return {"accepted": 0, "rejected": 1}
 
-            machine = db.session.get(Machine, machine_id)
+        machine_reading = MachineReading(
+            machine_id=machine_id,
+            ts=datetime.fromisoformat(reading["ts"]),
+            state=reading["state"],
+            total_count=reading["total_count"]
+        )
 
-            if machine is None:
-                rejected += 1
-                continue
-
-            machine_reading = MachineReading(
-                machine_id=machine_id,
-                ts=datetime.fromisoformat(reading["ts"]),
-                state=reading["state"],
-                total_count=reading["total_count"]
-            )
-
-            db.session.add(machine_reading)
-            accepted += 1
-
+        db.session.add(machine_reading)
         db.session.commit()
+
+        return {"accepted": 1, "rejected": 0}
 
     except Exception:
         db.session.rollback()
         raise
-
-    return {
-        "accepted": accepted,
-        "rejected": rejected
-    }
