@@ -1,5 +1,8 @@
 from flask import Flask
 
+from api.extensions import db
+
+
 def create_app(
     config_object: str = "config.DevelopmentConfig"
 ) -> Flask:
@@ -8,12 +11,20 @@ def create_app(
 
     app.config.from_object(config_object)
 
+    # Initialize database
+    db.init_app(app)
+
+    # Import models so SQLAlchemy knows about them
+    from api import models
+
+    # Import blueprints
     from api.routes.ingest import ingest_bp
     from api.routes.oee import oee_bp
     from api.routes.stops import stops_bp
     from api.routes.alerts import alerts_bp
     from api.routes.dashboard import dashboard_bp
 
+    # Register blueprints
     app.register_blueprint(
         ingest_bp,
         url_prefix="/api/v1/ingest"
