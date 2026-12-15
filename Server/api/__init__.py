@@ -4,6 +4,7 @@ from .extensions import db
 from api.routes.machine_routes import machine_bp
 from api import models
 from api.routes.ingestion_routes import ingestion_bp
+from api.routes.stop_routes import stop_bp
 
 def create_app():
     app = Flask(__name__)
@@ -14,6 +15,8 @@ def create_app():
     
     app.register_blueprint(machine_bp, url_prefix="/api/" )
     app.register_blueprint(ingestion_bp,url_prefix="/api/v1/ingest")
+    app.register_blueprint(stop_bp , url_prefix="/api/v1/stops")
+    
     with app.app_context():
         # print("Database:", db.engine.url.database)
         # print("Tables:", list(db.metadata.tables.keys()))
