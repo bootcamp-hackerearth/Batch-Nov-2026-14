@@ -1,0 +1,207 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> pytest -v tests/test_day18.py
+========================================
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Sidy\Documents\UST\ust_trainee_project\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Sidy\Documents\UST\ust_trainee_project\day17
+collecting ... collected 3 items
+
+tests/test_day18.py::test_create_validation_and_conflict PASSED          [ 33%]
+tests/test_day18.py::test_put_vs_patch_and_delete PASSED                 [ 66%]
+tests/test_day18.py::test_filter_sort_and_pagination PASSED              [100%]
+
+============================== 3 passed in 1.65s ==============================
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> flask --app run routes
+========================================
+Endpoint                  Methods  Rule                             
+------------------------  -------  ---------------------------------
+batches.list_batches      GET      /api/v1/batches                  
+health_check              GET      /health                          
+static                    GET      /static/<path:filename>          
+trainees.create_trainee   POST     /api/v1/trainees                 
+trainees.delete_trainee   DELETE   /api/v1/trainees/<int:trainee_id>
+trainees.get_trainee      GET      /api/v1/trainees/<int:trainee_id>
+trainees.list_trainees    GET      /api/v1/trainees                 
+trainees.replace_trainee  PUT      /api/v1/trainees/<int:trainee_id>
+trainees.update_trainee   PATCH    /api/v1/trainees/<int:trainee_id>
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> flask --app run run --debug (Live Day 18 API Demo)
+========================================
+* Serving Flask app 'run'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5058
+Press CTRL+C to quit
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 201 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "POST /api/v1/trainees HTTP/1.1" 409 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /api/v1/trainees/4 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /api/v1/trainees/999 HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "PUT /api/v1/trainees/1 HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "PUT /api/v1/trainees/1 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "PATCH /api/v1/trainees/1 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "DELETE /api/v1/trainees/2 HTTP/1.1" 204 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /api/v1/trainees/2 HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /api/v1/trainees?status=passing&sort_by=score&page=1&per_page=2 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 22:49:00] "GET /api/v1/trainees?status=passing&sort_by=score&page=2&per_page=2 HTTP/1.1" 200 -
+
+--- Live Day 18 Endpoint Responses ---
+[POST missing body] -> 400
+{
+  "data": null,
+  "message": "request body must be valid JSON",
+  "status": "error"
+}
+
+[POST missing fields {}] -> 400
+{
+  "data": null,
+  "message": "name and score are required fields",
+  "status": "error"
+}
+
+[POST empty name] -> 400
+{
+  "data": null,
+  "message": "name must be a non-empty string",
+  "status": "error"
+}
+
+[POST string score] -> 400
+{
+  "data": null,
+  "message": "score must be an integer, got str",
+  "status": "error"
+}
+
+[POST out-of-range score] -> 400
+{
+  "data": null,
+  "message": "score must be 0-100, got 200",
+  "status": "error"
+}
+
+[POST valid create Diana (201)] -> 201
+{
+  "data": {
+    "id": 4,
+    "joined": "2026-12-10T22:49:00.818474",
+    "name": "Diana",
+    "score": 88
+  },
+  "message": "trainee created",
+  "status": "success"
+}
+
+[POST duplicate name diana (409)] -> 409
+{
+  "data": null,
+  "message": "trainee 'diana' already exists",
+  "status": "error"
+}
+
+[GET /trainees/4 (200)] -> 200
+{
+  "data": {
+    "id": 4,
+    "joined": "2026-12-10T22:49:00.818474",
+    "name": "Diana",
+    "score": 88
+  },
+  "status": "success"
+}
+
+[GET /trainees/999 (404)] -> 404
+{
+  "data": null,
+  "message": "trainee not found",
+  "status": "error"
+}
+
+[PUT partial body -> 400] -> 400
+{
+  "data": null,
+  "message": "name and score are required fields",
+  "status": "error"
+}
+
+[PUT full body -> 200] -> 200
+{
+  "data": {
+    "id": 1,
+    "joined": "2026-12-10T22:49:00.064203",
+    "name": "Alice",
+    "score": 95
+  },
+  "message": "trainee replaced",
+  "status": "success"
+}
+
+[PATCH partial body -> 200] -> 200
+{
+  "data": {
+    "id": 1,
+    "joined": "2026-12-10T22:49:00.064203",
+    "name": "Alice",
+    "score": 85
+  },
+  "message": "trainee updated",
+  "status": "success"
+}
+
+[DELETE /trainees/2 -> 204] -> 204
+
+[GET deleted /trainees/2 -> 404] -> 404
+{
+  "data": null,
+  "message": "trainee not found",
+  "status": "error"
+}
+
+[GET ?status=passing&sort_by=score&page=1&per_page=2] -> 200
+{
+  "data": [
+    {
+      "id": 4,
+      "joined": "2026-12-10T22:49:00.818474",
+      "name": "Diana",
+      "score": 88
+    },
+    {
+      "id": 1,
+      "joined": "2026-12-10T22:49:00.064203",
+      "name": "Alice",
+      "score": 85
+    }
+  ],
+  "page": 1,
+  "per_page": 2,
+  "status": "success",
+  "total": 3
+}
+
+[GET ?status=passing&sort_by=score&page=2&per_page=2] -> 200
+{
+  "data": [
+    {
+      "id": 3,
+      "joined": "2026-12-10T22:49:00.064240",
+      "name": "Charlie",
+      "score": 78
+    }
+  ],
+  "page": 2,
+  "per_page": 2,
+  "status": "success",
+  "total": 3
+}
+

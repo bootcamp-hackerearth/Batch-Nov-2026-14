@@ -1,0 +1,522 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day19> mysql -u root --table < assignment1_create.sql
+========================================
+--------------
+CREATE DATABASE IF NOT EXISTS library_practice
+--------------
+
+Query OK, 1 row affected
+
+--------------
+DROP TABLE IF EXISTS books
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+DROP TABLE IF EXISTS authors
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+CREATE TABLE authors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    country VARCHAR(80) NOT NULL
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    published_year INT NOT NULL,
+    isbn VARCHAR(20) NOT NULL,
+    author_id INT NOT NULL,
+    rating DECIMAL(4, 2) DEFAULT NULL
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+DESCRIBE authors
+--------------
+
++---------+--------------+------+-----+---------+----------------+
+| Field   | Type         | Null | Key | Default | Extra          |
++---------+--------------+------+-----+---------+----------------+
+| id      | int          | NO   | PRI | NULL    | auto_increment |
+| name    | varchar(120) | NO   |     | NULL    |                |
+| country | varchar(80)  | NO   |     | NULL    |                |
++---------+--------------+------+-----+---------+----------------+
+3 rows in set
+
+--------------
+DESCRIBE books
+--------------
+
++----------------+--------------+------+-----+---------+----------------+
+| Field          | Type         | Null | Key | Default | Extra          |
++----------------+--------------+------+-----+---------+----------------+
+| id             | int          | NO   | PRI | NULL    | auto_increment |
+| title          | varchar(200) | NO   |     | NULL    |                |
+| published_year | int          | NO   |     | NULL    |                |
+| isbn           | varchar(20)  | NO   |     | NULL    |                |
+| author_id      | int          | NO   |     | NULL    |                |
+| rating         | decimal(4,2) | YES  |     | NULL    |                |
++----------------+--------------+------+-----+---------+----------------+
+6 rows in set
+
+--------------
+INSERT INTO authors (name, country) VALUES
+    ('Luciano Ramalho', 'Brazil'),
+    ('Martin Kleppmann', 'United Kingdom')
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO books (title, published_year, isbn, author_id, rating) VALUES
+    ('Fluent Python', 2022, '978-1492056355', 1, 9.45),
+    ('Designing Data-Intensive Applications', 2017, '978-1449373320', 2, 9.80),
+    ('Pythonic Patterns', 2024, '978-1098123456', 1, 8.75)
+--------------
+
+Query OK, 3 rows affected
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT * FROM authors
+--------------
+
++----+------------------+----------------+
+| id | name             | country        |
++----+------------------+----------------+
+|  1 | Luciano Ramalho  | Brazil         |
+|  2 | Martin Kleppmann | United Kingdom |
++----+------------------+----------------+
+2 rows in set
+
+--------------
+SELECT * FROM books
+--------------
+
++----+---------------------------------------+----------------+----------------+-----------+--------+
+| id | title                                 | published_year | isbn           | author_id | rating |
++----+---------------------------------------+----------------+----------------+-----------+--------+
+|  1 | Fluent Python                         |           2022 | 978-1492056355 |         1 |   9.45 |
+|  2 | Designing Data-Intensive Applications |           2017 | 978-1449373320 |         2 |   9.80 |
+|  3 | Pythonic Patterns                     |           2024 | 978-1098123456 |         1 |   8.75 |
++----+---------------------------------------+----------------+----------------+-----------+--------+
+3 rows in set
+
+Bye
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day19> mysql -u root --table < assignment2_constraints.sql
+========================================
+--------------
+CREATE DATABASE IF NOT EXISTS library_practice
+--------------
+
+Query OK, 1 row affected, 1 warning
+
+--------------
+DROP TABLE IF EXISTS books
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    published_year INT NOT NULL,
+    isbn VARCHAR(20) NOT NULL UNIQUE,
+    author_id INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'unrated',
+    price DECIMAL(8, 2) NOT NULL DEFAULT 500.00,
+    discount_price DECIMAL(8, 2) DEFAULT NULL,
+    CONSTRAINT books_chk_1 CHECK (published_year BETWEEN 1450 AND 2100),
+    CONSTRAINT chk_discount_less_than_price CHECK (
+        discount_price IS NULL OR discount_price < price
+    )
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO books (title, published_year, isbn, author_id, price, discount_price)
+VALUES ('Fluent Python', 2022, '978-1492056355', 1, 1200.00, 950.00)
+--------------
+
+Query OK, 1 row affected
+
+--------------
+INSERT INTO books (title, published_year, isbn, author_id)
+VALUES ('Designing Data-Intensive Applications', 2017, '978-1449373320', 2)
+--------------
+
+Query OK, 1 row affected
+
+--------------
+SELECT id, title, published_year, isbn, status FROM books
+--------------
+
++----+---------------------------------------+----------------+----------------+---------+
+| id | title                                 | published_year | isbn           | status  |
++----+---------------------------------------+----------------+----------------+---------+
+|  1 | Fluent Python                         |           2022 | 978-1492056355 | unrated |
+|  2 | Designing Data-Intensive Applications |           2017 | 978-1449373320 | unrated |
++----+---------------------------------------+----------------+----------------+---------+
+2 rows in set
+
+Bye
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day19> mysql -u root --table < assignment3_foreignkeys.sql
+========================================
+--------------
+CREATE DATABASE IF NOT EXISTS library_practice
+--------------
+
+Query OK, 1 row affected, 1 warning
+
+--------------
+DROP TABLE IF EXISTS books
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+DROP TABLE IF EXISTS authors
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE authors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    country VARCHAR(80) NOT NULL
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    published_year INT NOT NULL CHECK (published_year BETWEEN 1450 AND 2100),
+    isbn VARCHAR(20) NOT NULL UNIQUE,
+    author_id INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'unrated',
+    CONSTRAINT fk_books_author
+        FOREIGN KEY (author_id) REFERENCES authors(id)
+        ON DELETE RESTRICT
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO authors (name, country) VALUES
+    ('Luciano Ramalho', 'Brazil'),
+    ('Martin Kleppmann', 'United Kingdom')
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO books (title, published_year, isbn, author_id) VALUES
+    ('Fluent Python', 2022, '978-1492056355', 1),
+    ('Designing Data-Intensive Applications', 2017, '978-1449373320', 2)
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT * FROM books WHERE author_id = 1
+--------------
+
++----+---------------+----------------+----------------+-----------+---------+
+| id | title         | published_year | isbn           | author_id | status  |
++----+---------------+----------------+----------------+-----------+---------+
+|  1 | Fluent Python |           2022 | 978-1492056355 |         1 | unrated |
++----+---------------+----------------+----------------+-----------+---------+
+1 row in set
+
+--------------
+DROP TABLE IF EXISTS mentors
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+CREATE TABLE mentors (
+    id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    mentor_id INT NULL,
+    CONSTRAINT fk_mentor_supervisor
+        FOREIGN KEY (mentor_id) REFERENCES mentors(id)
+        ON DELETE SET NULL
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO mentors (id, name, mentor_id) VALUES
+    (1, 'Priya (Lead Architect)', NULL),
+    (2, 'Rahul (Senior Engineer)', 1),
+    (3, 'Ananya (Junior Mentor)', 2)
+--------------
+
+Query OK, 3 rows affected
+Records: 3  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT
+    m.id,
+    m.name AS mentor,
+    sup.name AS reports_to
+FROM mentors m
+LEFT JOIN mentors sup ON m.mentor_id = sup.id
+--------------
+
++----+-------------------------+-------------------------+
+| id | mentor                  | reports_to              |
++----+-------------------------+-------------------------+
+|  1 | Priya (Lead Architect)  | NULL                    |
+|  2 | Rahul (Senior Engineer) | Priya (Lead Architect)  |
+|  3 | Ananya (Junior Mentor)  | Rahul (Senior Engineer) |
++----+-------------------------+-------------------------+
+3 rows in set
+
+Bye
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day19> mysql -u root --table < assignment4_schema_design.sql
+========================================
+--------------
+ALTER TABLE books ADD COLUMN publisher VARCHAR(100) DEFAULT NULL
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+DESCRIBE books
+--------------
+
++----------------+--------------+------+-----+---------+----------------+
+| Field          | Type         | Null | Key | Default | Extra          |
++----------------+--------------+------+-----+---------+----------------+
+| id             | int          | NO   | PRI | NULL    | auto_increment |
+| title          | varchar(200) | NO   |     | NULL    |                |
+| published_year | int          | NO   |     | NULL    |                |
+| isbn           | varchar(20)  | NO   | UNI | NULL    |                |
+| author_id      | int          | NO   | MUL | NULL    |                |
+| status         | varchar(20)  | NO   |     | unrated |                |
+| publisher      | varchar(100) | YES  |     | NULL    |                |
++----------------+--------------+------+-----+---------+----------------+
+7 rows in set
+
+--------------
+ALTER TABLE books MODIFY COLUMN title VARCHAR(255) NOT NULL
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+DESCRIBE books
+--------------
+
++----------------+--------------+------+-----+---------+----------------+
+| Field          | Type         | Null | Key | Default | Extra          |
++----------------+--------------+------+-----+---------+----------------+
+| id             | int          | NO   | PRI | NULL    | auto_increment |
+| title          | varchar(255) | NO   |     | NULL    |                |
+| published_year | int          | NO   |     | NULL    |                |
+| isbn           | varchar(20)  | NO   | UNI | NULL    |                |
+| author_id      | int          | NO   | MUL | NULL    |                |
+| status         | varchar(20)  | NO   |     | unrated |                |
+| publisher      | varchar(100) | YES  |     | NULL    |                |
++----------------+--------------+------+-----+---------+----------------+
+7 rows in set
+
+--------------
+ALTER TABLE books DROP COLUMN status
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+DESCRIBE books
+--------------
+
++----------------+--------------+------+-----+---------+----------------+
+| Field          | Type         | Null | Key | Default | Extra          |
++----------------+--------------+------+-----+---------+----------------+
+| id             | int          | NO   | PRI | NULL    | auto_increment |
+| title          | varchar(255) | NO   |     | NULL    |                |
+| published_year | int          | NO   |     | NULL    |                |
+| isbn           | varchar(20)  | NO   | UNI | NULL    |                |
+| author_id      | int          | NO   | MUL | NULL    |                |
+| publisher      | varchar(100) | YES  |     | NULL    |                |
++----------------+--------------+------+-----+---------+----------------+
+6 rows in set
+
+--------------
+SELECT id, title, published_year, publisher, author_id FROM books
+--------------
+
++----+---------------------------------------+----------------+-----------+-----------+
+| id | title                                 | published_year | publisher | author_id |
++----+---------------------------------------+----------------+-----------+-----------+
+|  1 | Fluent Python                         |           2022 | NULL      |         1 |
+|  2 | Designing Data-Intensive Applications |           2017 | NULL      |         2 |
++----+---------------------------------------+----------------+-----------+-----------+
+2 rows in set
+
+--------------
+CREATE INDEX idx_books_author_id ON books (author_id)
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+CREATE INDEX idx_books_published_year ON books (published_year)
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+CREATE DATABASE IF NOT EXISTS gym_management
+--------------
+
+Query OK, 1 row affected
+
+--------------
+DROP TABLE IF EXISTS bookings
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+DROP TABLE IF EXISTS trainers
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+DROP TABLE IF EXISTS members
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+CREATE TABLE members (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL,
+    membership_status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CHECK (membership_status IN ('active', 'paused', 'cancelled')),
+    joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE trainers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    specialty VARCHAR(80) NOT NULL,
+    hourly_rate DECIMAL(7, 2) NOT NULL CHECK (hourly_rate >= 0)
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TABLE bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    member_id INT NOT NULL,
+    trainer_id INT NOT NULL,
+    class_title VARCHAR(120) NOT NULL,
+    scheduled_at TIMESTAMP NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
+        CHECK (status IN ('confirmed', 'cancelled', 'completed')),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_bookings_member
+        FOREIGN KEY (member_id) REFERENCES members(id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_bookings_trainer
+        FOREIGN KEY (trainer_id) REFERENCES trainers(id)
+        ON DELETE RESTRICT,
+    CONSTRAINT uq_member_timeslot UNIQUE (member_id, scheduled_at)
+)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE INDEX idx_bookings_member_id ON bookings (member_id)
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+CREATE INDEX idx_bookings_trainer_scheduled ON bookings (trainer_id, scheduled_at)
+--------------
+
+Query OK, 0 rows affected
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO members (full_name, email, phone) VALUES
+    ('Aarav Nair', 'aarav@gym.local', '9876543210'),
+    ('Meera Menon', 'meera@gym.local', '9876543211')
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO trainers (full_name, email, specialty, hourly_rate) VALUES
+    ('Vikram Das', 'vikram@gym.local', 'Strength & Conditioning', 800.00),
+    ('Sneha Pillai', 'sneha@gym.local', 'HIIT & Mobility', 750.00)
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+INSERT INTO bookings (member_id, trainer_id, class_title, scheduled_at) VALUES
+    (1, 1, 'Morning Barbell', '2026-12-15 07:00:00'),
+    (1, 2, 'Evening Mobility', '2026-12-15 18:00:00'),
+    (2, 1, 'Morning Barbell', '2026-12-15 07:00:00')
+--------------
+
+Query OK, 3 rows affected
+Records: 3  Duplicates: 0  Warnings: 0
+
+Bye
+

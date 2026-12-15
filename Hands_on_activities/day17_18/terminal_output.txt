@@ -1,0 +1,62 @@
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> pytest -v
+========================================
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Sidy\Documents\UST\ust_trainee_project\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Sidy\Documents\UST\ust_trainee_project\day17
+collecting ... collected 5 items
+
+tests/test_day17.py::test_health_endpoint PASSED                         [ 20%]
+tests/test_day17.py::test_independent_app_instances PASSED               [ 40%]
+tests/test_day17.py::test_production_config_fails_fast_when_env_missing PASSED [ 60%]
+tests/test_day17.py::test_trainees_routes_and_auto_405 PASSED            [ 80%]
+tests/test_day17.py::test_batches_blueprint_and_url_for PASSED           [100%]
+
+============================== 5 passed in 0.27s ==============================
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> flask --app run routes
+========================================
+Endpoint                   Methods  Rule                                  
+-------------------------  -------  --------------------------------------
+batches.list_batches       GET      /api/v1/batches                       
+health_check               GET      /health                               
+static                     GET      /static/<path:filename>               
+trainees.create_trainee    POST     /api/v1/trainees                      
+trainees.delete_trainee    DELETE   /api/v1/trainees/<int:trainee_id>     
+trainees.get_trainee       GET      /api/v1/trainees/<int:trainee_id>     
+trainees.get_trainee_file  GET      /api/v1/trainees/files/<path:filepath>
+trainees.list_trainees     GET      /api/v1/trainees                      
+trainees.replace_trainee   PUT      /api/v1/trainees/<int:trainee_id>
+
+========================================
+PS C:\Users\Sidy\Documents\UST\ust_trainee_project\day17> flask --app run run --debug
+========================================
+* Serving Flask app 'run'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5057
+Press CTRL+C to quit
+127.0.0.1 - - [09/Dec/2026 22:13:13] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:13:13] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:13:13] "GET /api/v1/trainees?status=active HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:13:13] "GET /api/v1/trainees/7 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:13:13] "GET /api/v1/batches HTTP/1.1" 200 -
+
+--- Live Endpoint Verification ---
+GET http://127.0.0.1:5057/health -> 200: {
+  "status": "ok"
+}
+GET http://127.0.0.1:5057/api/v1/trainees?status=active -> 200: {
+  "data": [],
+  "status_filter": "active"
+}
+GET http://127.0.0.1:5057/api/v1/trainees/7 -> 200: {
+  "id": 7
+}
+GET http://127.0.0.1:5057/api/v1/batches -> 200: {
+  "data": [],
+  "resource": "batches"
+}
+
