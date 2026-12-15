@@ -19,7 +19,9 @@ def get_all_machines():
 
 def get_all_readings():
     readings = MachineReading.query.order_by(
-        MachineReading.ts.desc()
+        MachineReading.machine_id.asc(),
+        MachineReading.ts.asc()
+        
     ).all()
 
     result = []
