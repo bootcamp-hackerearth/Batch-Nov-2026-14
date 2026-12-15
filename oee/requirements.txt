@@ -1,0 +1,6 @@
+pytest
+tzdata
+flask
+flask-sqlalchemy
+pymysql
+cryptography
