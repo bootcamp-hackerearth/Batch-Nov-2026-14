@@ -1,6 +1,8 @@
 
 from datetime import datetime
 
+from sqlalchemy import func
+
 
 class CounterTracker:
 
@@ -10,6 +12,67 @@ class CounterTracker:
 
         self.total_production = {}
         self.total_rejected = {}
+
+    def restore_state(self):
+        """
+        Restore counter baselines and cumulative totals
+        from the database after a Flask restart.
+        """
+        from app.models import MachineReading, ShiftProduction
+
+        # Restore cumulative production totals from persisted shifts
+        production_totals = (
+            ShiftProduction.query.with_entities(
+                ShiftProduction.machine_id,
+                func.coalesce(func.sum(ShiftProduction.total_count), 0),
+                func.coalesce(func.sum(ShiftProduction.rejected_count), 0)
+            )
+            .group_by(ShiftProduction.machine_id)
+            .all()
+        )
+
+        for machine_id, total, rejected in production_totals:
+            self.total_production[machine_id] = int(total)
+            self.total_rejected[machine_id] = int(rejected)
+
+        # Restore the latest counter reading for each machine
+        latest_readings = (
+            MachineReading.query
+            .order_by(
+                MachineReading.machine_id,
+                MachineReading.timestamp.desc(),
+                MachineReading.id.desc()
+            )
+            .all()
+        )
+
+        restored_machines = set()
+
+        for reading in latest_readings:
+            machine_id = reading.machine_id
+
+            if machine_id in restored_machines:
+                continue
+
+            self.previous_counts[machine_id] = reading.total_count
+            self.previous_rejected_counts[machine_id] = reading.rejected_count
+
+            self.total_production.setdefault(machine_id, 0)
+            self.total_rejected.setdefault(machine_id, 0)
+
+            restored_machines.add(machine_id)
+
+    def reset_after_gap(self, data):
+
+        machine_id = data["machine_id"]
+
+        # Establish new counter baselines after data recovery
+        self.previous_counts[machine_id] = data["total_count"]
+        self.previous_rejected_counts[machine_id] = data["rejected_count"]
+
+        # Preserve existing cumulative production totals
+        self.total_production.setdefault(machine_id, 0)
+        self.total_rejected.setdefault(machine_id, 0)
 
     def process_reading(self, data):
 
@@ -31,16 +94,19 @@ class CounterTracker:
             self.previous_counts[machine_id] = current_count
             self.previous_rejected_counts[machine_id] = current_rejected
 
-            self.total_production[machine_id] = 0
-            self.total_rejected[machine_id] = 0
+            self.total_production.setdefault(machine_id, 0)
+            self.total_rejected.setdefault(machine_id, 0)
 
             return {
                 "production": 0,
                 "rejected_production": 0,
                 "good_production": 0,
-                "total_production": 0,
-                "total_rejected": 0,
-                "good_count": 0,
+                "total_production": self.total_production[machine_id],
+                "total_rejected": self.total_rejected[machine_id],
+                "good_count": (
+                    self.total_production[machine_id]
+                    - self.total_rejected[machine_id]
+                ),
                 "counter_reset": None
             }
 
@@ -88,6 +154,7 @@ class CounterTracker:
         self.total_rejected[machine_id] += rejected_production
 
         good_production = production - rejected_production
+
         good_count = (
             self.total_production[machine_id]
             - self.total_rejected[machine_id]

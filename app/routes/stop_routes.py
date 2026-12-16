@@ -1,8 +1,8 @@
-
 from flask import Blueprint, request, jsonify
 from datetime import datetime
 
-from app.routes.ingest_routes import completed_stop_events
+from app import db
+from app.models import StopEvent
 from app.machine_config import MACHINE_CONFIG
 from app.services.stop_classification import (
     classify_stop,
@@ -10,121 +10,124 @@ from app.services.stop_classification import (
     ALLOWED_CATEGORIES
 )
 
-
 stop_bp = Blueprint("stop", __name__)
 
 
-@stop_bp.route(
-    "/api/v1/stops/<stop_id>/classify",
-    methods=["POST"]
-)
+def stop_to_dict(stop):
+    return {
+        "stop_id": stop.stop_id,
+        "machine_id": stop.machine_id,
+        "start_ts": stop.start_ts,
+        "end_ts": stop.end_ts,
+        "duration_s": stop.duration_s,
+        "is_minor": stop.is_minor,
+        "category": stop.category,
+        "reason_code": stop.reason_code,
+        "classified_by": stop.classified_by,
+        "classified_at": stop.classified_at
+    }
+
+
+def serialize_stop(stop):
+    result = stop.to_dict()
+    return result
+
+
+@stop_bp.route("/api/v1/stops/<stop_id>/classify", methods=["POST"])
 def classify_stop_route(stop_id):
 
-    # 1. Find the completed stop
-    stop_event = completed_stop_events.get(stop_id)
+    stop = db.session.get(StopEvent, stop_id)
 
-    if not stop_event:
-        return jsonify({
-            "error": "Stop event not found"
-        }), 404
+    if not stop:
+        return jsonify({"error": "Stop event not found"}), 404
 
-    # 2. Read classification details
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-        return jsonify({
-            "error": "Invalid JSON data"
-        }), 400
+        return jsonify({"error": "Invalid JSON data"}), 400
 
     category = data.get("category")
     reason_code = data.get("reason_code")
     operator_id = data.get("operator_id")
 
-    # 3. Validate operator ID
     if not isinstance(operator_id, str) or not operator_id.strip():
-        return jsonify({
-            "error": "Operator ID is required"
-        }), 400
+        return jsonify({"error": "Operator ID is required"}), 400
 
-    # 4. Validate reason code
     if not isinstance(reason_code, str) or not reason_code.strip():
-        return jsonify({
-            "error": "Reason code is required"
-        }), 400
+        return jsonify({"error": "Reason code is required"}), 400
 
-    # 5. Validate category
     if category not in ALLOWED_CATEGORIES:
-        return jsonify({
-            "error": "Invalid stop category"
-        }), 422
+        return jsonify({"error": "Invalid stop category"}), 422
 
-    # 6. Minor stops cannot be classified
-    if stop_event["duration_s"] < 300:
+    if stop.duration_s < 300:
         return jsonify({
             "error": "Minor stops do not require classification"
         }), 409
 
-    # 7. Get current classification time
+    stop_data = stop_to_dict(stop)
     classified_at = datetime.now()
 
     try:
-        # 8. Apply business logic
-        result = classify_stop(
-            stop_event,
+        classify_stop(
+            stop_data,
             category,
             reason_code.strip(),
             operator_id.strip(),
             classified_at
         )
 
-        # 9. Convert datetime values for JSON
-        response = result.copy()
-        response["start_ts"] = result["start_ts"].isoformat()
-        response["end_ts"] = result["end_ts"].isoformat()
+        stop.category = stop_data["category"]
+        stop.reason_code = stop_data["reason_code"]
+        stop.classified_by = stop_data["classified_by"]
+        stop.classified_at = classified_at
+
+        db.session.commit()
 
         return jsonify({
             "message": "Stop classified successfully",
-            "stop": response
+            "stop": serialize_stop(stop)
         }), 200
 
     except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 400
+
+    except Exception:
+        db.session.rollback()
         return jsonify({
-            "error": str(error)
-        }), 400
+            "error": "Failed to classify stop"
+        }), 500
 
 
-@stop_bp.route(
-    "/api/v1/stops/unclassified",
-    methods=["GET"]
-)
+@stop_bp.route("/api/v1/stops/unclassified", methods=["GET"])
 def get_unclassified_stops_route():
 
-    current_time = datetime.now()
+    stops = StopEvent.query.all()
 
-    stops = get_unclassified_stops(
-        list(completed_stop_events.values()),
-        current_time
+    stop_data = [stop_to_dict(stop) for stop in stops]
+
+    unclassified = get_unclassified_stops(
+        stop_data,
+        datetime.now()
     )
 
     response = []
 
-    for stop in stops:
-        stop_data = stop.copy()
+    for item in unclassified:
+        item["start_ts"] = item["start_ts"].isoformat()
+        item["end_ts"] = item["end_ts"].isoformat()
 
-        stop_data["start_ts"] = stop["start_ts"].isoformat()
-        stop_data["end_ts"] = stop["end_ts"].isoformat()
+        if item.get("classified_at"):
+            item["classified_at"] = item["classified_at"].isoformat()
 
-        response.append(stop_data)
+        response.append(item)
 
     return jsonify({
         "unclassified_stops": response
     }), 200
 
 
-@stop_bp.route(
-    "/api/v1/stops",
-    methods=["GET"]
-)
+@stop_bp.route("/api/v1/stops", methods=["GET"])
 def get_all_stops_route():
 
     machine_id = request.args.get("machine_id")
@@ -135,38 +138,36 @@ def get_all_stops_route():
             "error": "unclassified must be true or false"
         }), 400
 
-    # Validate machine ID
     if machine_id and machine_id not in MACHINE_CONFIG:
-        return jsonify({
-            "error": "Machine not found"
-        }), 404
+        return jsonify({"error": "Machine not found"}), 404
 
-    stops = list(completed_stop_events.values())
+    query = StopEvent.query
 
-    # Filter by machine
     if machine_id:
-        stops = [
-            stop for stop in stops
-            if stop["machine_id"] == machine_id
-        ]
+        query = query.filter_by(machine_id=machine_id)
 
-    # Filter unclassified stops
+    stops = query.order_by(StopEvent.start_ts.desc()).all()
+
     if unclassified == "true":
-        stops = get_unclassified_stops(
-            stops,
+        stop_data = [stop_to_dict(stop) for stop in stops]
+
+        unclassified_data = get_unclassified_stops(
+            stop_data,
             datetime.now()
         )
 
-    response = []
+        response = []
 
-    for stop in stops:
-        stop_data = stop.copy()
+        for item in unclassified_data:
+            item["start_ts"] = item["start_ts"].isoformat()
+            item["end_ts"] = item["end_ts"].isoformat()
 
-        stop_data["start_ts"] = stop["start_ts"].isoformat()
-        stop_data["end_ts"] = stop["end_ts"].isoformat()
+            if item.get("classified_at"):
+                item["classified_at"] = item["classified_at"].isoformat()
 
-        response.append(stop_data)
+            response.append(item)
 
-    return jsonify({
-        "stops": response
-    }), 200
+    else:
+        response = [serialize_stop(stop) for stop in stops]
+
+    return jsonify({"stops": response}), 200

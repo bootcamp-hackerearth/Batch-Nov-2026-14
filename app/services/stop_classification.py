@@ -23,6 +23,10 @@ def classify_stop(
     # Minor stops cannot be classified
     if stop_event["duration_s"] < 300:
         raise ValueError("Minor stops do not require classification")
+    
+    # Prevent duplicate classification
+    if stop_event.get("category") and stop_event.get("reason_code"):
+        raise ValueError("Stop is already classified")
 
     # Validate category
     if category not in ALLOWED_CATEGORIES:

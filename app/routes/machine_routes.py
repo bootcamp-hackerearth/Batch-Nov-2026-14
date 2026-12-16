@@ -1,7 +1,8 @@
 
 from flask import Blueprint, jsonify
 
-from app.machine_config import MACHINE_CONFIG
+from app.models import Machine
+
 
 machine_bp = Blueprint("machine", __name__)
 
@@ -9,12 +10,11 @@ machine_bp = Blueprint("machine", __name__)
 @machine_bp.route("/api/v1/machines", methods=["GET"])
 def get_machines():
 
-    machines = [
-        {
-            "machine_id": machine_id,
-            **details
-        }
-        for machine_id, details in MACHINE_CONFIG.items()
-    ]
+    machines = Machine.query.order_by(
+        Machine.machine_id
+    ).all()
 
-    return jsonify(machines), 200
+    return jsonify([
+        machine.to_dict()
+        for machine in machines
+    ]), 200

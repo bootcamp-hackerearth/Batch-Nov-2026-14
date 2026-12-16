@@ -3,12 +3,12 @@ import time
 from datetime import datetime
 
 from simulator.simulator import generate_machine_data
-from app.stop_detection import StopDetector
-from app.planned_stop import PlannedStopDetector
-from app.data_gap import DataGapDetector
-from app.counter_tracking import CounterTracker
-from app.shift_aggregation import ShiftAggregator
-from app.shift_management import is_shift_completed
+from app.services.stop_detection import StopDetector
+from app.services.planned_stop import PlannedStopDetector
+from app.services.data_gap import DataGapDetector
+from app.services.counter_tracking import CounterTracker
+from app.services.shift_aggregation import ShiftAggregator
+from app.services.shift_management import is_shift_completed
 
 
 stop_detector = StopDetector()

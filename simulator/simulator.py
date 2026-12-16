@@ -1,7 +1,10 @@
 
 from datetime import datetime
 import time
-import json
+import requests
+
+
+API_URL = "http://127.0.0.1:5000/api/v1/ingest/states"
 
 
 machines = {
@@ -62,12 +65,8 @@ def generate_machine_data():
         }
 
         machine_data.append(data)
-        
 
-        """ RUN completion: step changes from 0 to 1.
-            STOP completion: step changes from 1 to 0.
-            New cycle: RUN starts again with elapsed = 0. 
-            step selects the scenario, while elapsed counts how long the current scenario has been running."""
+        # Update simulation scenario
         if "scenario" in details:
 
             details["elapsed"] += 1
@@ -87,6 +86,24 @@ def generate_machine_data():
     return machine_data
 
 
+def send_to_api(machine_data):
+
+    try:
+        response = requests.post(
+            API_URL,
+            json=machine_data,
+            timeout=5
+        )
+
+        response.raise_for_status()
+
+        print("Data sent successfully")
+        print(response.json())
+
+    except requests.exceptions.RequestException as error:
+        print("Failed to send machine data:", error)
+
+
 if __name__ == "__main__":
 
     try:
@@ -94,7 +111,8 @@ if __name__ == "__main__":
 
             data = generate_machine_data()
 
-            print(json.dumps(data, indent=4))
+            send_to_api(data)
+
             print("-" * 40)
 
             time.sleep(1)
