@@ -56,7 +56,7 @@ def get_stops():
             datetime.now(timezone.utc).replace(tzinfo=None)
             - timedelta(
                 minutes=current_app.config[
-                    "CLASSIFICATION_DEADLINE_MINUTES"
+                    "CLASSIFY_DEADLINE_MINUTES"
                 ]
             )
         )
