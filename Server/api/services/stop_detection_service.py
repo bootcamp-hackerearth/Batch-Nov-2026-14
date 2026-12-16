@@ -4,7 +4,8 @@ from api.models import MachineReading, StopEvent
 
 
 def detect_all_stops():
-
+    if StopEvent.query.first() is not None:
+        return {"message": "Stop events already exist. Detection skipped."}
     readings = MachineReading.query.order_by(
         MachineReading.machine_id.asc(),
         MachineReading.ts.asc()
@@ -68,6 +69,8 @@ def get_all_stops():
     result = []
 
     for stop in stops:
+        if not stop.end_ts:
+            continue
         result.append({
             "stop_id": stop.stop_id,
             "machine_id": stop.machine_id,
@@ -80,3 +83,24 @@ def get_all_stops():
         })
 
     return result
+
+def classify_stop(stop_id, category, reason_code, classified_by):
+
+    stop = db.session.get(StopEvent, stop_id)
+
+    if stop is None:
+        return None
+
+    stop.category = category
+    stop.reason_code = reason_code
+    stop.classified_by = classified_by
+
+    db.session.commit()
+
+    return {
+        "message": "Stop classified successfully",
+        "stop_id": stop.stop_id,
+        "category": stop.category,
+        "reason_code": stop.reason_code,
+        "classified_by": stop.classified_by
+    }
