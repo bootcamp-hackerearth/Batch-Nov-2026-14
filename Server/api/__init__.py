@@ -6,6 +6,9 @@ from api import models
 from api.routes.ingestion_routes import ingestion_bp
 from api.routes.stop_routes import stop_bp
 from api.routes.data_gap_routes import data_gap_bp
+from api.models.quality_reading import QualityReading
+from api.routes.quality_routes import quality_bp
+from api.routes.oee_routes import oee_bp
 
 def create_app():
     app = Flask(__name__)
@@ -18,6 +21,8 @@ def create_app():
     app.register_blueprint(ingestion_bp,url_prefix="/api/v1/ingest")
     app.register_blueprint(stop_bp , url_prefix="/api/v1/stops")
     app.register_blueprint(data_gap_bp,url_prefix="/api/v1/data-gaps")
+    app.register_blueprint(quality_bp , url_prefix="/api/v1/quality")
+    app.register_blueprint(oee_bp , url_prefix="/api/v1/oee/")
     
     with app.app_context():
         # print("Database:", db.engine.url.database)
