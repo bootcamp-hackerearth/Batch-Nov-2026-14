@@ -25,3 +25,9 @@ class MachineStateTS(db.Model):
         db.BigInteger,
         nullable=False
     )
+
+    good_count = db.Column(
+        db.BigInteger,
+        nullable=False,
+        default=0
+    )

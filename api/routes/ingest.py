@@ -7,6 +7,9 @@ from api.extensions import db
 from api.models import Machine, MachineStateTS, CounterEvent
 from api.responses import failure
 
+from api.services.stop_detection import process_stop_transition
+from api.services.data_gap_detection import detect_data_gap
+
 
 ingest_bp = Blueprint("ingest", __name__)
 
@@ -50,6 +53,7 @@ def validate_ingest_payload(data):
         timestamp = parse_timestamp(item.get("ts"))
         state = item.get("state")
         total_count = item.get("total_count")
+        good_count = item.get("good_count")
 
         if not isinstance(machine_id, str) or not machine_id.strip():
             return None, f"Invalid machine_id at position {index}"
@@ -63,6 +67,12 @@ def validate_ingest_payload(data):
         if type(total_count) is not int or total_count < 0:
             return None, f"Invalid total_count at position {index}"
 
+        if type(good_count) is not int or good_count < 0:
+            return None, f"Invalid good_count at position {index}"
+
+        if good_count > total_count:
+            return None, f"good_count cannot exceed total_count at position {index}"
+
         key = (machine_id, timestamp)
 
         if key in seen:
@@ -74,7 +84,8 @@ def validate_ingest_payload(data):
             "machine_id": machine_id,
             "ts": timestamp,
             "state": state,
-            "total_count": total_count
+            "total_count": total_count,
+            "good_count": good_count
         })
 
     return readings, None
@@ -130,12 +141,32 @@ def ingest_states():
                 MachineStateTS.ts.desc()
             ).first()
 
+            # Detect missing machine readings
+            if previous_reading is not None:
+
+                detect_data_gap(
+                    machine_id=reading["machine_id"],
+                    previous_ts=previous_reading.ts,
+                    current_ts=reading["ts"]
+                )
+
+            # Process stop transitions
+            if previous_reading is not None:
+
+                process_stop_transition(
+                    machine_id=reading["machine_id"],
+                    previous_state=previous_reading.state,
+                    current_state=reading["state"],
+                    timestamp=reading["ts"]
+                )
+
             # Save the new machine reading
             state_record = MachineStateTS(
                 machine_id=reading["machine_id"],
                 ts=reading["ts"],
                 state=reading["state"],
-                total_count=reading["total_count"]
+                total_count=reading["total_count"],
+                good_count=reading["good_count"]
             )
 
             db.session.add(state_record)
