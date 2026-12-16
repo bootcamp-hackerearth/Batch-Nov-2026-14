@@ -1,6 +1,6 @@
 from flask import Flask
 
-from api.extensions import db
+from api.extensions import db, migrate
 
 
 def create_app(
@@ -13,6 +13,7 @@ def create_app(
 
     # Initialize database
     db.init_app(app)
+    migrate.init_app(app, db)
 
     # Import models so SQLAlchemy knows about them
     from api import models

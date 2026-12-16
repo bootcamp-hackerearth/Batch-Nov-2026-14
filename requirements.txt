@@ -4,3 +4,4 @@ PyMySQL
 python-dotenv
 pytest
 tzdata
+Flask-Migrate
