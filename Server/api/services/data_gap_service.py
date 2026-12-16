@@ -4,7 +4,8 @@ from api.models import MachineReading, DataGap
 
 
 def detect_data_gaps():
-
+    if DataGap.query.first() is not None:
+        return {"message": "Data Gap events already exist. Detection skipped."}
     readings = MachineReading.query.order_by(
         MachineReading.machine_id.asc(),
         MachineReading.ts.asc()
