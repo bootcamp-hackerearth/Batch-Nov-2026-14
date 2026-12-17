@@ -56,11 +56,13 @@ def get_shift_window(shift_date, shift_name):
         to_utc_naive(end_local)
     )
 
+def calculate_production_counts(readings, data_gaps=None):
+    """Calculate production increments, excluding intervals with data gaps."""
 
-def calculate_production_counts(readings):
-    """Calculate total and good production increments."""
+    readings = sorted(readings, key=lambda reading: reading.ts)
 
-    readings.sort(key=lambda reading: reading.ts)
+    if data_gaps is None:
+        data_gaps = []
 
     total_count = 0
     good_count = 0
@@ -72,7 +74,21 @@ def calculate_production_counts(readings):
 
     for current in readings[1:]:
 
-        # Handle total counter reset
+        # Check whether a recorded data gap exists
+        # between the previous and current readings.
+        crosses_data_gap = any(
+            previous.ts < gap.end_ts
+            and current.ts > gap.start_ts
+            for gap in data_gaps
+        )
+
+        if crosses_data_gap:
+            # Exclude production accumulated across this gap.
+            # Continue counting from the current reading.
+            previous = current
+            continue
+
+        # Handle total counter reset.
         if current.total_count < previous.total_count:
             total_increment = current.total_count
         else:
@@ -80,7 +96,7 @@ def calculate_production_counts(readings):
                 current.total_count - previous.total_count
             )
 
-        # Handle good counter reset
+        # Handle good counter reset.
         if current.good_count < previous.good_count:
             good_increment = current.good_count
         else:
@@ -94,7 +110,6 @@ def calculate_production_counts(readings):
         previous = current
 
     return total_count, good_count
-
 
 def calculate_overlap(start1, end1, start2, end2):
     """Calculate overlapping seconds between two time intervals."""
@@ -113,7 +128,7 @@ def calculate_shift_oee(machine, shift_start, shift_end):
     machine_id = machine.machine_id
     ideal_cycle_s = float(machine.ideal_cycle_s)
 
-    # Readings within this shift
+    # Get readings within this shift.
     shift_readings = MachineStateTS.query.filter(
         MachineStateTS.machine_id == machine_id,
         MachineStateTS.ts >= shift_start,
@@ -125,7 +140,7 @@ def calculate_shift_oee(machine, shift_start, shift_end):
     if not shift_readings:
         return None
 
-    # Get the last reading before this shift
+    # Get the last reading before this shift.
     previous_reading = MachineStateTS.query.filter(
         MachineStateTS.machine_id == machine_id,
         MachineStateTS.ts < shift_start
@@ -140,9 +155,24 @@ def calculate_shift_oee(machine, shift_start, shift_end):
 
     count_readings.extend(shift_readings)
 
-    # Calculate total and good production
+    # Find the earliest timestamp needed for production calculation.
+    count_start = (
+        previous_reading.ts
+        if previous_reading is not None
+        else shift_start
+    )
+
+    # Retrieve data gaps before calculating production.
+    data_gaps = DataGap.query.filter(
+        DataGap.machine_id == machine_id,
+        DataGap.start_ts < shift_end,
+        DataGap.end_ts > count_start
+    ).all()
+
+    # Calculate production while excluding increments across gaps.
     total_count, good_count = calculate_production_counts(
-        count_readings
+        count_readings,
+        data_gaps
     )
 
     observation_time = int(
@@ -153,31 +183,50 @@ def calculate_shift_oee(machine, shift_start, shift_end):
         "SAMPLE_INTERVAL_SECONDS"
     ]
 
-    # Calculate planned stop time
+    # Calculate planned stop time.
     planned_stop_time = sum(
         sample_interval
         for reading in shift_readings
         if reading.state == "PLANNED_STOP"
     )
 
-    # Calculate data gap time
-    data_gaps = DataGap.query.filter(
-        DataGap.machine_id == machine_id,
-        DataGap.start_ts < shift_end,
-        DataGap.end_ts > shift_start
-    ).all()
+    # Calculate data gap time within the shift.
+    gap_intervals = []
 
+    for gap in data_gaps:
+
+        overlap_start = max(gap.start_ts, shift_start)
+        overlap_end = min(gap.end_ts, shift_end)
+
+        if overlap_end > overlap_start:
+            gap_intervals.append(
+                (overlap_start, overlap_end)
+            )
+
+    # Sort gaps by start time.
+    gap_intervals.sort(key=lambda interval: interval[0])
+
+    # Merge overlapping intervals.
+    merged_gaps = []
+
+    for start, end in gap_intervals:
+
+        if not merged_gaps or start > merged_gaps[-1][1]:
+            merged_gaps.append([start, end])
+
+        else:
+            merged_gaps[-1][1] = max(
+                merged_gaps[-1][1],
+                end
+            )
+
+    # Calculate total gap duration.
     gap_time = sum(
-        calculate_overlap(
-            gap.start_ts,
-            gap.end_ts,
-            shift_start,
-            shift_end
-        )
-        for gap in data_gaps
+        int((end - start).total_seconds())
+        for start, end in merged_gaps
     )
 
-    # Calculate major stop time
+    # Calculate major stop time.
     stop_events = StopEvent.query.filter(
         StopEvent.machine_id == machine_id,
         StopEvent.start_ts < shift_end,
@@ -196,7 +245,7 @@ def calculate_shift_oee(machine, shift_start, shift_end):
         if not stop.is_minor
     )
 
-    # Calculate planned production and run time
+    # Calculate planned production time and run time.
     planned_production_time = (
         observation_time - planned_stop_time - gap_time
     )
@@ -208,7 +257,7 @@ def calculate_shift_oee(machine, shift_start, shift_end):
             "Calculated production time cannot be negative"
         )
 
-    # Calculate OEE factors
+    # Calculate OEE factors.
     availability = (
         run_time / planned_production_time
         if planned_production_time > 0 else 0
@@ -236,7 +285,6 @@ def calculate_shift_oee(machine, shift_start, shift_end):
         "quality": round(quality, 4),
         "oee": round(oee, 4)
     }
-
 
 def generate_oee(machine, from_date, to_date):
 
