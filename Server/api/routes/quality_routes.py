@@ -13,13 +13,6 @@ def get_quality_route():
 
 @quality_bp.route("/calculate", methods=["POST"])
 def calculate_quality_route():
-
-    try:
-        result = calculate_quality()
-        return jsonify(result), 200
-
-    except Exception as error:
-        return jsonify({
-            "error": str(error)
-        }), 500
+    result = calculate_quality()
+    return jsonify(result), 200
 

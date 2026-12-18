@@ -9,13 +9,14 @@ from api.routes.data_gap_routes import data_gap_bp
 from api.models.quality_reading import QualityReading
 from api.routes.quality_routes import quality_bp
 from api.routes.oee_routes import oee_bp
+from api.errors import register_error_handlers
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
     db.init_app(app)
-
+    register_error_handlers(app)
     
     app.register_blueprint(machine_bp, url_prefix="/api/" )
     app.register_blueprint(ingestion_bp,url_prefix="/api/v1/ingest")
