@@ -1,0 +1,13 @@
+$kind: http-request
+name: "16 minutes after the stop: listed"
+url: "{{base_url}}/api/v1/stops?machine_id=M1&unclassified=true&as_of=2026-12-10T00:53:00Z"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one stop", () => pm.expect(pm.response.json().length === 1).to.be.true);
+      pm.test("360 s", () => pm.expect(pm.response.json()[0].duration_s === 360).to.be.true);
+      pm.collectionVariables.set('stop_id', pm.response.json()[0].stop_id);
+    language: text/javascript
+order: 4000

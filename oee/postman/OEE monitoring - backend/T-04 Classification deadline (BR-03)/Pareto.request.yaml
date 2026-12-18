@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/dashboard/pareto?days=7&as_of=2026-12-10T01:30:00Z"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one category", () => pm.expect(pm.response.json().length === 1).to.be.true);
+      pm.test("equipment 6 min", () => pm.expect(pm.response.json()[0].category === "equipment" && pm.response.json()[0].minutes === 6).to.be.true);
+      pm.test("share 1", () => pm.expect(pm.response.json()[0].share === 1).to.be.true);
+    language: text/javascript
+order: 8000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/oee/calculate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "machine_id": "M1",
+      "date": "2026-12-10",
+      "shift": "B"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("shift B", () => pm.expect(pm.response.json()[0].shift === "B").to.be.true);
+      pm.test("10 stop minutes", () => pm.expect(Math.abs((pm.response.json()[0].planned_min - pm.response.json()[0].run_min) - 10) < 0.05).to.be.true);
+    language: text/javascript
+order: 4000

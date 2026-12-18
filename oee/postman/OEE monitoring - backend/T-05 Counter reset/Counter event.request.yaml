@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/counter-events?machine_id=M1"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one event", () => pm.expect(pm.response.json().length === 1).to.be.true);
+      pm.test("counter_reset", () => pm.expect(pm.response.json()[0].event === "counter_reset").to.be.true);
+    language: text/javascript
+order: 3000

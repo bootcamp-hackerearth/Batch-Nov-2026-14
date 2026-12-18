@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 from werkzeug.exceptions import BadRequest
 
-from domain.pipeline import UnknownMachineError
+from app.domain.pipeline import UnknownMachineError
 from services.ingest_service import IngestService
 
 bp = Blueprint("ingest", __name__, url_prefix="/api/v1/ingest")

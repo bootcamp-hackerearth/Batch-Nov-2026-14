@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/alerts?type=data_gap"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one alert", () => pm.expect(pm.response.json().length === 1).to.be.true);
+      pm.test("10 minutes", () => pm.expect(pm.response.json()[0].gap_minutes === 10).to.be.true);
+    language: text/javascript
+order: 5000

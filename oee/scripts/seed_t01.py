@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from app import create_app
 from crud import MachineRepo
-from domain.machine_state import MachineState, MachineStateRecord
+from app.domain.machine_state import MachineState, MachineStateRecord
 from services.ingest_service import IngestService
 from services.oee_service import OeeService
 

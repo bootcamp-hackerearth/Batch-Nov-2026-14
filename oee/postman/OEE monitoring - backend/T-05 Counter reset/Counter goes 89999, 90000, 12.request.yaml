@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/ingest/states"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    [
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:30:00Z",
+        "state": "RUN",
+        "total_count": 89999
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:30:01Z",
+        "state": "RUN",
+        "total_count": 90000
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:30:02Z",
+        "state": "RUN",
+        "total_count": 12
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 202", () => pm.response.to.have.status(202));
+      pm.test("one reset", () => pm.expect(pm.response.json().counter_resets === 1).to.be.true);
+    language: text/javascript
+order: 2000

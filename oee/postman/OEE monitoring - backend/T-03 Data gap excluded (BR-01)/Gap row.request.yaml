@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/gaps?machine_id=M1"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one gap", () => pm.expect(pm.response.json().length === 1).to.be.true);
+      pm.test("600 s long", () => pm.expect(pm.response.json()[0].duration_s === 600).to.be.true);
+      pm.test("status unknown", () => pm.expect(pm.response.json()[0].status === "unknown").to.be.true);
+    language: text/javascript
+order: 3000

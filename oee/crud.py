@@ -75,7 +75,7 @@ class StateRepo:
         rows = db.session.execute(
             select(
                 StateModel.state,
-                func.count(StateModel.id),
+                func.count(),
                 func.coalesce(func.sum(StateModel.increment), 0),
             )
             .where(StateModel.machine_id == machine_id)
@@ -83,7 +83,7 @@ class StateRepo:
         ).all()
 
         total_rows = db.session.scalar(
-            select(func.count(StateModel.id)).where(
+            select(func.count()).where(
                 StateModel.machine_id == machine_id
             )
         ) or 0

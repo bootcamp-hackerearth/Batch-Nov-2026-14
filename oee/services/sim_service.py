@@ -4,13 +4,13 @@ from typing import Optional
 from sqlalchemy import delete
 
 from crud import MachineRepo
-from domain.machine import Machine
-from domain.pipeline import UnknownMachineError
+from app.domain.machine import Machine
+from app.domain.pipeline import UnknownMachineError
 from extensions import db
 from models import (AlertModel, CounterEventModel, GapModel, OeeShiftModel, PlannedModel,
                     StateModel, StatusModel, StopModel)
 from services.ingest_service import IngestService
-from simulator.machine_sim import MachineSimulator
+from app.infrastructure.simulator.machine_sim import MachineSimulator
 
 SIM_MACHINES = ("M1", "M2", "M3")
 

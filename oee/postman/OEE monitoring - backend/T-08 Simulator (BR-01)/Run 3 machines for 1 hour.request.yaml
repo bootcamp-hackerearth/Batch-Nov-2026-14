@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/simulator/run"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "hours": 1,
+      "seed": 42,
+      "allow_gaps": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 201", () => pm.response.to.have.status(201));
+      pm.test("10800 rows", () => pm.expect(pm.response.json().accepted === 10800).to.be.true);
+      pm.test("no gaps", () => pm.expect(pm.response.json().gaps_created === 0).to.be.true);
+    language: text/javascript
+order: 2000

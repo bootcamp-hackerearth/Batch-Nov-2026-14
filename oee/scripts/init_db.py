@@ -1,6 +1,6 @@
 from flask import Flask
 
-from config import Settings
+from app.config import Settings
 from crud import MachineRepo
 from extensions import db
 

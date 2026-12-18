@@ -7,6 +7,7 @@ from services.ingest_service import IngestService
 bp = Blueprint("alerts", __name__, url_prefix="/api/v1")
 
 
+
 @bp.get("/alerts")
 def list_alerts():
     rows = AlertRepo().find_alerts(request.args.get("type"), request.args.get("machine_id"))

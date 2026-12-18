@@ -1,0 +1,47 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/ingest/states"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    [
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:30:00Z",
+        "state": "RUN",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:31:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:32:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:33:00Z",
+        "state": "RUN",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T00:34:00Z",
+        "state": "RUN",
+        "total_count": 1
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 202", () => pm.response.to.have.status(202));
+      pm.test("5 accepted", () => pm.expect(pm.response.json().accepted === 5).to.be.true);
+    language: text/javascript
+order: 2000

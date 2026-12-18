@@ -1,0 +1,156 @@
+$kind: http-request
+name: Stop from 13:50 to 14:10 plant time
+url: "{{base_url}}/api/v1/ingest/states"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    [
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:19:00Z",
+        "state": "RUN",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:20:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:21:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:22:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:23:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:24:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:25:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:26:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:27:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:28:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:29:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:29:59Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:30:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:31:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:32:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:33:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:34:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:35:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:36:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:37:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:38:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:39:00Z",
+        "state": "STOP",
+        "total_count": 0
+      },
+      {
+        "machine_id": "M1",
+        "ts": "2026-12-10T08:40:00Z",
+        "state": "RUN",
+        "total_count": 0
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 202", () => pm.response.to.have.status(202));
+      pm.test("23 accepted", () => pm.expect(pm.response.json().accepted === 23).to.be.true);
+    language: text/javascript
+order: 2000

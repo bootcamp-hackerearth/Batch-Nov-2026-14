@@ -1,0 +1,21 @@
+$kind: http-request
+name: Classify minor stop -> 409
+url: "{{base_url}}/api/v1/stops/{{stop_id}}/classify"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category": "equipment",
+      "reason_code": "R1",
+      "operator_id": "op1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 409", () => pm.response.to.have.status(409));
+      pm.test("code minor_stop", () => pm.expect(pm.response.json().code === "minor_stop").to.be.true);
+    language: text/javascript
+order: 5000

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/alerts/check"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "now": "2026-12-10T00:41:00Z"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("one raised", () => pm.expect(pm.response.json().raised === 1).to.be.true);
+      pm.test("data_gap", () => pm.expect(pm.response.json().alerts[0].type === "data_gap").to.be.true);
+    language: text/javascript
+order: 4000

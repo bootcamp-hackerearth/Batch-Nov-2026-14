@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/stops?machine_id=M1&unclassified=true&as_of=2026-12-10T00:53:00Z"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("empty", () => pm.expect(pm.response.json().length === 0).to.be.true);
+    language: text/javascript
+order: 7000

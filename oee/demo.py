@@ -1,11 +1,11 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from domain.classify import CATEGORIES
-from domain.machine import Machine
-from domain.pareto import pareto
-from domain.pipeline import OeePipeline
-from simulator.machine_sim import MachineSimulator
+from app.domain.classify import CATEGORIES
+from app.domain.machine import Machine
+from app.domain.pareto import pareto
+from app.domain.pipeline import OeePipeline
+from app.infrastructure.simulator.machine_sim import MachineSimulator
 
 
 def main():

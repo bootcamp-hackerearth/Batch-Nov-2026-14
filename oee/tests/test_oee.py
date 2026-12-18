@@ -4,16 +4,16 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from domain.classify import InvalidCategoryError, MinorStopError
-from domain.counters import CountRecord
-from domain.machine import Machine
-from domain.machine_state import MachineState, MachineStateRecord
-from domain.oee import OeeCalculator
-from domain.pipeline import OeePipeline, UnknownMachineError
-from domain.shifts import ShiftCalendar
-from domain.stops import PlannedInterval, StopEvent
-from simulator.machine_sim import MachineSimulator
-from simulator.scenarios import build_records
+from app.domain.classify import InvalidCategoryError, MinorStopError
+from app.domain.counters import CountRecord
+from app.domain.machine import Machine
+from app.domain.machine_state import MachineState, MachineStateRecord
+from app.domain.oee import OeeCalculator
+from app.domain.pipeline import OeePipeline, UnknownMachineError
+from app.domain.shifts import ShiftCalendar
+from app.domain.stops import PlannedInterval, StopEvent
+from app.infrastructure.simulator.machine_sim import MachineSimulator
+from app.infrastructure.simulator.scenarios import build_records
 
 T0 = datetime(2026, 12, 10, 0, 30, tzinfo=timezone.utc)      # 06:00 IST = start of shift A
 DAY = date(2026, 12, 10)

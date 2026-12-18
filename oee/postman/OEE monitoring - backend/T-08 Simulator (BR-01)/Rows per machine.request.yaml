@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/states/summary"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("3 machines", () => pm.expect(pm.response.json().length === 3).to.be.true);
+      pm.test("3600 rows each", () => pm.expect(pm.response.json().every(m => m.rows === 3600)).to.be.true);
+      pm.test("parts were counted", () => pm.expect(pm.response.json().every(m => m.parts > 0)).to.be.true);
+    language: text/javascript
+order: 3000

@@ -1,0 +1,21 @@
+$kind: http-request
+name: Classify unknown stop -> 404
+url: "{{base_url}}/api/v1/stops/no-such-stop/classify"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category": "equipment",
+      "reason_code": "R1",
+      "operator_id": "op1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 404", () => pm.response.to.have.status(404));
+      pm.test("code", () => pm.expect(pm.response.json().code === "stop_not_found").to.be.true);
+    language: text/javascript
+order: 5000

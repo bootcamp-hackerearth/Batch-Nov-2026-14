@@ -1,0 +1,10 @@
+# Use this workspace to collaborate
+workspace:
+  id: 5972d1d2-2181-4715-8c98-0acb437bcd35
+
+localResources:
+  environments:
+    - ../environments/OEE local.environment.yaml
+    - ../OEE local-1.environment.yaml
+  collections:
+    - ../OEE monitoring - backend

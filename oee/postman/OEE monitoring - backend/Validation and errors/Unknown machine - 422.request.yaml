@@ -1,0 +1,24 @@
+$kind: http-request
+name: Unknown machine -> 422
+url: "{{base_url}}/api/v1/ingest/states"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    [
+      {
+        "machine_id": "M99",
+        "ts": "2026-12-10T00:30:00Z",
+        "state": "RUN",
+        "total_count": 0
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 422", () => pm.response.to.have.status(422));
+      pm.test("code", () => pm.expect(pm.response.json().code === "unknown_machine").to.be.true);
+    language: text/javascript
+order: 1000

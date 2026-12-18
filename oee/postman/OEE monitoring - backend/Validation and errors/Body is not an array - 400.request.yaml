@@ -1,0 +1,14 @@
+$kind: http-request
+name: Body is not an array -> 400
+url: "{{base_url}}/api/v1/ingest/states"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"machine_id": "M1"}'
+scripts:
+  - type: afterResponse
+    code: pm.test("status is 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 3000

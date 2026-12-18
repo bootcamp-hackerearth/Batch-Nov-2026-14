@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/oee/calculate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "machine_id": "M1",
+      "date": "2026-12-10",
+      "shift": "A"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("planned 450 min", () => pm.expect(pm.response.json()[0].planned_min === 450).to.be.true);
+      pm.test("run 400 min", () => pm.expect(pm.response.json()[0].run_min === 400).to.be.true);
+      pm.test("availability 0.8889", () => pm.expect(pm.response.json()[0].availability === 0.8889).to.be.true);
+      pm.test("performance 0.9", () => pm.expect(pm.response.json()[0].performance === 0.9).to.be.true);
+      pm.test("quality 0.9444", () => pm.expect(pm.response.json()[0].quality === 0.9444).to.be.true);
+      pm.test("OEE is 75.6 percent", () => pm.expect(pm.response.json()[0].oee_pct === 75.6).to.be.true);
+    language: text/javascript
+order: 3000

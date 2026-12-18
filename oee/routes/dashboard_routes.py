@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request
 from werkzeug.exceptions import BadRequest
 
 from crud import MachineRepo, StateRepo
-from domain.pipeline import UnknownMachineError
+from app.domain.pipeline import UnknownMachineError
 from routes.utils import parse_ts
 from services.stop_service import StopService
 

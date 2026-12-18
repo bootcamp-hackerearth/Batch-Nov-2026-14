@@ -1,0 +1,4 @@
+$kind: collection
+description: MFG-CP-02 acceptance tests T-01 to T-08. Every folder starts with a reset, so folders can be run in any order.
+variables:
+  stop_id: ""

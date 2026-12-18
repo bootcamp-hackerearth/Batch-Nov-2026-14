@@ -1,0 +1,21 @@
+$kind: http-request
+name: Classify -> 200
+url: "{{base_url}}/api/v1/stops/{{stop_id}}/classify"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category": "equipment",
+      "reason_code": "R1",
+      "operator_id": "op1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("classified", () => pm.expect(pm.response.json().status === "classified").to.be.true);
+    language: text/javascript
+order: 6000

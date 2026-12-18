@@ -1,9 +1,9 @@
 from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
-from domain.classify import (InvalidCategoryError, MinorStopError, OpenStopError,
+from app.domain.classify import (InvalidCategoryError, MinorStopError, OpenStopError,
                              StopNotFoundError)
-from domain.pipeline import UnknownMachineError
+from app.domain.pipeline import UnknownMachineError
 from extensions import db
 from services.oee_service import NoDataError
 

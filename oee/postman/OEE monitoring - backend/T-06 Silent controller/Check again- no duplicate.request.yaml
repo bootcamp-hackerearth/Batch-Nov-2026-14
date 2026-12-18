@@ -1,0 +1,19 @@
+$kind: http-request
+name: "Check again: no duplicate"
+url: "{{base_url}}/api/v1/alerts/check"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "now": "2026-12-10T00:42:00Z"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("nothing raised", () => pm.expect(pm.response.json().raised === 0).to.be.true);
+    language: text/javascript
+order: 5000

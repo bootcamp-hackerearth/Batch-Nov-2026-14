@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from simulator.scenarios import build_records
+from app.infrastructure.simulator.scenarios import build_records
 
 T0 = datetime(2026, 12, 10, 0, 30, tzinfo=timezone.utc)
 

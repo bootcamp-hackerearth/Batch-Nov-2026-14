@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/states/summary?machine_id=M1"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("parts = 0 + 1 + 12", () => pm.expect(pm.response.json()[0].parts === 13).to.be.true);
+    language: text/javascript
+order: 4000

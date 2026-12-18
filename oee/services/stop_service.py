@@ -4,9 +4,9 @@ from typing import Optional
 from sqlalchemy import select
 
 from crud import StopRepo
-from domain.classify import (CATEGORIES, InvalidCategoryError, MinorStopError, OpenStopError,
+from app.domain.classify import (CATEGORIES, InvalidCategoryError, MinorStopError, OpenStopError,
                              StopNotFoundError)
-from domain.pareto import pareto
+from app.domain.pareto import pareto
 from extensions import db
 from models import StopModel
 from services.mappers import stop_to_domain
