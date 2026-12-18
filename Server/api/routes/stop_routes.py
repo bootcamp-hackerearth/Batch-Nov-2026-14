@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, request
+from api.responses import success, error
+request
 from api.services.stop_detection_service import classify_stop, detect_all_stops, get_all_stops
 
 stop_bp = Blueprint("stops", __name__)
@@ -9,12 +11,12 @@ def detect_stops():
 
     result = detect_all_stops()
 
-    return jsonify(result), 200
+    return success(result)
 
 @stop_bp.route("/", methods=["GET"])
 def get_stops():
     stops = get_all_stops()
-    return jsonify(stops), 200
+    return success(stops)
 
 @stop_bp.route("/<string:stop_id>/classify", methods=["POST"])
 def classify_stop_route(stop_id):
@@ -26,9 +28,9 @@ def classify_stop_route(stop_id):
     classified_by = data.get("classified_by")
 
     if not category or not reason_code or not classified_by:
-        return jsonify({
-            "error": "category, reason_code and classified_by are required"
-        }), 400
+        return error(
+            "category, reason_code and classified_by are required", 400
+        )
 
     result = classify_stop(
         stop_id,
@@ -37,6 +39,6 @@ def classify_stop_route(stop_id):
         classified_by
     )
     if result is None:
-        return jsonify({"error": "Stop not found"}), 404
+        return error("Stop not found", 404)
 
-    return jsonify(result), 201
+    return success(result, code=201)
