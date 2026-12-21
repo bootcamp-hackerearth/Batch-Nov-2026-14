@@ -18,7 +18,7 @@ def get_machines():
 
     machines = []
 
-    for data in response.json():
+    for data in response.json()["data"]:
 
         machines.append(
             Machine(
@@ -34,15 +34,23 @@ def simulate_machine(machine, duration_seconds):
 
     records = []
 
-    current_time = datetime(
-    2026, 12, 2, 6, 0, 0,
-    tzinfo=timezone.utc
-)
+    current_time = datetime(2026, 12, 2, 6, 0, 0,tzinfo=timezone.utc)
+    stop_periods = {
+        "M001": [(60, 70), (180, 200), (400, 430)],
+        "M002": [(100, 115), (250, 280), (450, 490)],
+        "M003": [(80, 100), (300, 320), (500, 540)]
+    }
 
+    stops = stop_periods.get(machine.machine_id, [])
     # Simulate machine activity
     for second in range(1,duration_seconds+1):
         
-        if second%4==0:
+        is_stopped = any(
+            start <= second < end
+            for start, end in stops
+        )
+
+        if is_stopped:
             machine.machine_state = "STOP"
         else:
             machine.machine_state = "RUN"
@@ -53,13 +61,24 @@ def simulate_machine(machine, duration_seconds):
             machine.reset_counter()
 
         # Create a 5-second data gap on M002
-        if machine.machine_id == "M002":
+        if machine.machine_id == "M001":
             
-            if 5 <= second < 7:
+            if 5 <= second < 15:
                 machine.running_seconds-=1
                 current_time += timedelta(seconds=1)
                 continue
-
+        if machine.machine_id == "M002":
+            
+            if 20 <= second < 28:
+                machine.running_seconds-=1
+                current_time += timedelta(seconds=1)
+                continue
+        if machine.machine_id == "M003":
+            
+            if 50 <= second < 70:
+                machine.running_seconds-=1
+                current_time += timedelta(seconds=1)
+                continue
         # Randomly simulate individual missing records
         if random.random() > 0.01:
             
@@ -102,7 +121,7 @@ def main():
 
     for machine in machines:
 
-        records = simulate_machine(machine, 60)
+        records = simulate_machine(machine, 600)
 
         # send_readings(records)
         m_records.extend(records)
