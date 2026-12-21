@@ -50,7 +50,7 @@ def detect_all_stops():
                 stop.duration_s = int(
                     (reading.ts - stop.start_ts).total_seconds()
                 )
-                stop.is_minor = stop.duration_s < 300
+                stop.is_minor = stop.duration_s < 30
 
         previous_readings[machine_id] = reading
 

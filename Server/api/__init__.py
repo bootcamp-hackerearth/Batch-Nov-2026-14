@@ -11,6 +11,7 @@ from api.routes.quality_routes import quality_bp
 from api.routes.oee_routes import oee_bp
 from api.errors import register_error_handlers
 from flask_cors import CORS
+from api.routes.shift_oee_routes import shift_oee_bp
 
 def create_app():
     app = Flask(__name__)
@@ -27,6 +28,11 @@ def create_app():
     app.register_blueprint(data_gap_bp,url_prefix="/api/v1/data-gaps")
     app.register_blueprint(quality_bp , url_prefix="/api/v1/quality")
     app.register_blueprint(oee_bp , url_prefix="/api/v1/oee/")
+
+    app.register_blueprint(
+        shift_oee_bp,
+        url_prefix="/api/v1/shift-oee"
+    )
     
     with app.app_context():
         # print("Database:", db.engine.url.database)

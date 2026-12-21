@@ -27,7 +27,7 @@ def detect_data_gaps():
         ).total_seconds()
 
         # Detect missing readings
-        if time_difference > 1:
+        if time_difference > 6:
 
             existing = DataGap.query.filter_by(
                 machine_id=machine_id,
