@@ -10,11 +10,13 @@ from api.models.quality_reading import QualityReading
 from api.routes.quality_routes import quality_bp
 from api.routes.oee_routes import oee_bp
 from api.errors import register_error_handlers
+from flask_cors import CORS
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-
+    CORS(app)
+    
     db.init_app(app)
     register_error_handlers(app)
     
