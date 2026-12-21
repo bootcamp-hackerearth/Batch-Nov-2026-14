@@ -1,6 +1,6 @@
 from flask import Flask
 from config import Config
-from .extensions import db
+from .extensions import db,migrate
 from api.routes.machine_routes import machine_bp
 from api import models
 from api.routes.ingestion_routes import ingestion_bp
@@ -18,6 +18,7 @@ def create_app():
     CORS(app)
     
     db.init_app(app)
+    migrate.init_app(app, db)
     register_error_handlers(app)
     
     app.register_blueprint(machine_bp, url_prefix="/api/" )
