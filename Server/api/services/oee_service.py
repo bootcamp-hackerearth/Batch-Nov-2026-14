@@ -152,3 +152,52 @@ def calculate_oee():
     except Exception:
         db.session.rollback()
         raise
+
+
+def get_all_oee():
+    machines = Oee.query.order_by(
+        Oee.machine_id.asc(),
+        Oee.calculated_at.desc()
+    ).all()
+
+    latest_records = {}
+
+    for record in machines:
+        if record.machine_id not in latest_records:
+            latest_records[record.machine_id] = record
+
+    return [
+        {
+            "machine_id": record.machine_id,
+            "total_count": record.total_count,
+            "good_count": record.good_count,
+            "availability": record.availability,
+            "performance": record.performance,
+            "quality": record.quality,
+            "oee": record.oee,
+            "calculated_at": record.calculated_at.isoformat()
+        }
+        for record in latest_records.values()
+    ]
+
+
+def get_oee_by_machine(machine_id):
+    record = Oee.query.filter_by(
+        machine_id=machine_id
+    ).order_by(
+        Oee.calculated_at.desc()
+    ).first()
+
+    if record is None:
+        return None
+
+    return {
+        "machine_id": record.machine_id,
+        "total_count": record.total_count,
+        "good_count": record.good_count,
+        "availability": record.availability,
+        "performance": record.performance,
+        "quality": record.quality,
+        "oee": record.oee,
+        "calculated_at": record.calculated_at.isoformat()
+    }
