@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "OEE monitoring - backend",
-    "description": "MFG-CP-02 acceptance tests T-01 to T-08. Every folder starts with a reset, so folders can be run in any order.",
+    "description": "MFG-CP-02 acceptance tests T-01 to T-10. Scenario folders initialize or clean up their own data, so folders can be run in any order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -1171,6 +1171,259 @@
                   "pm.test(\"3 machines\", () => pm.expect(pm.response.json().length === 3).to.be.true);",
                   "pm.test(\"3600 rows each\", () => pm.expect(pm.response.json().every(m => m.rows === 3600)).to.be.true);",
                   "pm.test(\"parts were counted\", () => pm.expect(pm.response.json().every(m => m.parts > 0)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T-09 Machine CRUD",
+      "item": [
+        {
+          "name": "Delete test machine if present",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/machines/PM-CRUD-01"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204 or 404\", () => pm.expect([204, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create machine",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/machines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"machine_id\": \"PM-CRUD-01\",\n  \"line_id\": \"L1\",\n  \"ideal_cycle_s\": 60,\n  \"opc_endpoint\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"created machine\", () => pm.expect(pm.response.json().machine_id === \"PM-CRUD-01\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List machines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/machines"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"created machine is listed\", () => pm.expect(pm.response.json().some(m => m.machine_id === \"PM-CRUD-01\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get machine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/machines/PM-CRUD-01"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"machine id\", () => pm.expect(pm.response.json().machine_id === \"PM-CRUD-01\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update machine",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/machines/PM-CRUD-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"line_id\": \"L2\",\n  \"ideal_cycle_s\": 45,\n  \"opc_endpoint\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"line updated\", () => pm.expect(pm.response.json().line_id === \"L2\").to.be.true);",
+                  "pm.test(\"cycle updated\", () => pm.expect(pm.response.json().ideal_cycle_s === 45).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete machine",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/machines/PM-CRUD-01"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T-10 Raw states and machine-state JOIN",
+      "item": [
+        {
+          "name": "Reset data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/simulator/reset"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seed two machine readings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ingest/states",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"machine_id\": \"M1\",\n    \"ts\": \"2026-12-10T00:30:00Z\",\n    \"state\": \"RUN\",\n    \"total_count\": 0\n  },\n  {\n    \"machine_id\": \"M1\",\n    \"ts\": \"2026-12-10T00:30:01Z\",\n    \"state\": \"RUN\",\n    \"total_count\": 1\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"two accepted\", () => pm.expect(pm.response.json().accepted === 2).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read raw machine states",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/states?machine_id=M1&from=2026-12-10T00:30:00Z&to=2026-12-10T00:30:01Z"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"two readings\", () => pm.expect(pm.response.json().length === 2).to.be.true);",
+                  "pm.test(\"ordered readings\", () => pm.expect(pm.response.json()[0].ts < pm.response.json()[1].ts).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join machine details with readings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/machines/M1/states?from=2026-12-10T00:30:00Z&to=2026-12-10T00:30:01Z"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"two joined readings\", () => pm.expect(pm.response.json().length === 2).to.be.true);",
+                  "pm.test(\"machine details included\", () => pm.expect(pm.response.json()[0].machine.machine_id === \"M1\").to.be.true);",
+                  "pm.test(\"reading included\", () => pm.expect(pm.response.json()[0].state.machine_id === \"M1\").to.be.true);"
                 ]
               }
             }

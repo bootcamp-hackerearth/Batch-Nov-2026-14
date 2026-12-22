@@ -227,6 +227,43 @@ t08 = folder(
         check("3600 rows each", f"{R}.every(m => m.rows === 3600)"),
         check("parts were counted", f"{R}.every(m => m.parts > 0)")]))
 
+t09 = folder(
+    "T-09 Machine CRUD",
+    req("Delete test machine if present", "DELETE", "/api/v1/machines/PM-CRUD-01",
+        tests=['pm.test("status is 204 or 404", () => '
+               'pm.expect([204, 404]).to.include(pm.response.code));']),
+    req("Create machine", "POST", "/api/v1/machines",
+        {"machine_id": "PM-CRUD-01", "line_id": "L1", "ideal_cycle_s": 60,
+         "opc_endpoint": None}, tests=[
+            status(201), check("created machine", f'{R}.machine_id === "PM-CRUD-01"')]),
+    req("List machines", "GET", "/api/v1/machines", tests=[
+        status(200), check("created machine is listed",
+                           f'{R}.some(m => m.machine_id === "PM-CRUD-01")')]),
+    req("Get machine", "GET", "/api/v1/machines/PM-CRUD-01", tests=[
+        status(200), check("machine id", f'{R}.machine_id === "PM-CRUD-01"')]),
+    req("Update machine", "PUT", "/api/v1/machines/PM-CRUD-01",
+        {"line_id": "L2", "ideal_cycle_s": 45, "opc_endpoint": None}, tests=[
+            status(200), check("line updated", f'{R}.line_id === "L2"'),
+            check("cycle updated", f"{R}.ideal_cycle_s === 45")]),
+    req("Delete machine", "DELETE", "/api/v1/machines/PM-CRUD-01",
+        tests=[status(204)]))
+
+t10 = folder(
+    "T-10 Raw states and machine-state JOIN", reset(),
+    ingest("Seed two machine readings", [
+        rec("M1", 0, "RUN", 0),
+        rec("M1", 1, "RUN", 1),
+    ], [check("two accepted", f"{R}.accepted === 2")]),
+    req("Read raw machine states", "GET",
+        f"/api/v1/states?machine_id=M1&from={at(0)}&to={at(1)}", tests=[
+            status(200), check("two readings", f"{R}.length === 2"),
+            check("ordered readings", f"{R}[0].ts < {R}[1].ts")]),
+    req("Join machine details with readings", "GET",
+        f"/api/v1/machines/M1/states?from={at(0)}&to={at(1)}", tests=[
+            status(200), check("two joined readings", f"{R}.length === 2"),
+            check("machine details included", f'{R}[0].machine.machine_id === "M1"'),
+            check("reading included", f'{R}[0].state.machine_id === "M1"')]))
+
 validation = folder(
     "Validation and errors",
     req("Unknown machine -> 422", "POST", "/api/v1/ingest/states", [rec("M99", 0, "RUN", 0)],
@@ -247,11 +284,11 @@ def main():
     collection = {
         "info": {
             "name": "OEE monitoring - backend",
-            "description": "MFG-CP-02 acceptance tests T-01 to T-08. Every folder starts with "
-                           "a reset, so folders can be run in any order.",
+            "description": "MFG-CP-02 acceptance tests T-01 to T-10. Scenario folders initialize "
+                           "or clean up their own data, so folders can be run in any order.",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
         "variable": [{"key": "stop_id", "value": ""}],
-        "item": [setup, t01, t02, t03, t04, t05, t06, t07, t08, validation]}
+        "item": [setup, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, validation]}
     environment = {
         "name": "OEE local",
         "values": [{"key": "base_url", "value": "http://localhost:5000",

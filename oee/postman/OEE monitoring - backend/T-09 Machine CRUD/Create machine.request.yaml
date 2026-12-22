@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/machines"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "machine_id": "PM-CRUD-01",
+      "line_id": "L1",
+      "ideal_cycle_s": 60,
+      "opc_endpoint": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 201", () => pm.response.to.have.status(201));
+      pm.test("created machine", () => pm.expect(pm.response.json().machine_id === "PM-CRUD-01").to.be.true);
+    language: text/javascript
+order: 2000

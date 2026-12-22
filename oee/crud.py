@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from extensions import db
 from models import (
@@ -11,10 +12,15 @@ from models import (
     GapModel,
     MachineModel,
     OeeShiftModel,
+    PlannedModel,
     StateModel,
     StatusModel,
     StopModel,
 )
+
+
+class MachineConflictError(Exception):
+    """Raised when a machine cannot be deleted because it has related records."""
 
 
 class MachineRepo:
@@ -23,6 +29,7 @@ class MachineRepo:
         machine_id: str,
         line_id: str,
         ideal_cycle_s: Decimal,
+        opc_endpoint: Optional[str] = None,
     ) -> MachineModel:
         row = db.session.get(MachineModel, machine_id)
         if row is not None:
@@ -32,6 +39,7 @@ class MachineRepo:
             machine_id=machine_id,
             line_id=line_id,
             ideal_cycle_s=ideal_cycle_s,
+            opc_endpoint=opc_endpoint,
         )
         db.session.add(row)
         db.session.commit()
@@ -48,6 +56,65 @@ class MachineRepo:
         return list(
             db.session.scalars(
                 select(MachineModel).order_by(MachineModel.machine_id)
+            ).all()
+        )
+
+    def update(
+        self,
+        row: MachineModel,
+        line_id: str,
+        ideal_cycle_s: Decimal,
+        opc_endpoint: Optional[str],
+    ) -> MachineModel:
+        row.line_id = line_id
+        row.ideal_cycle_s = ideal_cycle_s
+        row.opc_endpoint = opc_endpoint
+        db.session.commit()
+        return row
+
+    def delete(self, row: MachineModel) -> None:
+        related_models = (
+            AlertModel,
+            CounterEventModel,
+            GapModel,
+            OeeShiftModel,
+            PlannedModel,
+            StateModel,
+            StatusModel,
+            StopModel,
+        )
+        for model in related_models:
+            has_related_rows = db.session.scalar(
+                select(model.machine_id)
+                .where(model.machine_id == row.machine_id)
+                .limit(1)
+            )
+            if has_related_rows is not None:
+                raise MachineConflictError(row.machine_id)
+
+        db.session.delete(row)
+        try:
+            db.session.commit()
+        except IntegrityError as exc:
+            db.session.rollback()
+            raise MachineConflictError(row.machine_id) from exc
+
+    def find_with_states(
+        self,
+        machine_id: str,
+        start: datetime,
+        end: datetime,
+    ) -> list[tuple[MachineModel, StateModel]]:
+        return list(
+            db.session.execute(
+                select(MachineModel, StateModel)
+                .join(StateModel, StateModel.machine_id == MachineModel.machine_id)
+                .where(
+                    MachineModel.machine_id == machine_id,
+                    StateModel.ts >= start,
+                    StateModel.ts <= end,
+                )
+                .order_by(StateModel.ts)
             ).all()
         )
 

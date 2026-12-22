@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from app.config import Settings
-from app.domain.stops import StopEvent
+from config import Settings
+from domain.stops import StopEvent
 
 CATEGORIES = ("equipment", "material", "changeover", "operator", "quality", "other")
 

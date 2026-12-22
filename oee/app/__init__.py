@@ -4,8 +4,8 @@ from flask import Flask, jsonify
 from sqlalchemy import text
 
 import models  # noqa: F401
-from app.config import Settings
-from extensions import db
+from config import Settings
+from extensions import db, migrate
 
 
 def create_app(database_url: Optional[str] = None) -> Flask:
@@ -15,9 +15,7 @@ def create_app(database_url: Optional[str] = None) -> Flask:
     app.config["SETTINGS"] = settings
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url or settings.DATABASE_URL
     db.init_app(app)
-
-    with app.app_context():
-        db.create_all()
+    migrate.init_app(app, db)
 
     from routes import register_routes
 

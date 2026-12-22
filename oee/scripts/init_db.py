@@ -1,18 +1,14 @@
-from flask import Flask
-
-from app.config import Settings
+from app import create_app
 from crud import MachineRepo
 from extensions import db
+from flask_migrate import upgrade
+import models  # noqa: F401
 
 
 def main():
-    # A minimal app on purpose: creating tables must not depend on the routes.
-    app = Flask(__name__)
-    app.config["SQLALCHEMY_DATABASE_URI"] = Settings().DATABASE_URL
-    db.init_app(app)
-
+    app = create_app()
     with app.app_context():
-        db.create_all()
+        upgrade(directory="migrations")
         MachineRepo().seed_defaults()
         print("tables:", sorted(db.metadata.tables))
         print("machines:", sorted(m.machine_id for m in MachineRepo().find()))

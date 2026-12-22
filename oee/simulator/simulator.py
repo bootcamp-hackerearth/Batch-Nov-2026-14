@@ -5,8 +5,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Iterator, Optional
 
-from app.domain.machine import Machine
-from app.domain.machine_state import MachineState, MachineStateRecord
+from domain.machine import Machine
+from domain.machine_state import MachineState, MachineStateRecord
 
 Z_20 = -0.8416212335729143      # z-score of the 20th percentile
 
@@ -26,6 +26,20 @@ class MachineSimulator:
                  reset_offsets: Optional[dict] = None, initial_count: int = 0,
                  mean_run_s: float = 1200, planned_prob: float = 0.12,
                  reject_rate: float = 0.03, stop_sigma: float = 0.8):
+        if not isinstance(hours, (int, float)) or not math.isfinite(hours) or hours <= 0:
+            raise ValueError("hours must be a positive number")
+        if not 0 <= missing_rate <= 1:
+            raise ValueError("missing_rate must be between 0 and 1")
+        if not 0 <= planned_prob <= 1:
+            raise ValueError("planned_prob must be between 0 and 1")
+        if not 0 <= reject_rate <= 1:
+            raise ValueError("reject_rate must be between 0 and 1")
+        for blackout in (blackouts or {}).values():
+            if not isinstance(blackout, (list, tuple)) or len(blackout) != 2:
+                raise ValueError("each blackout must contain a start and duration")
+            start_s, duration_s = blackout
+            if start_s < 0 or duration_s < 0:
+                raise ValueError("blackout start and duration must be non-negative")
         self.machines = machines
         self.start = start or datetime(2026, 12, 10, 0, 30, tzinfo=timezone.utc)  # 06:00 IST
         self.seconds = int(hours * 3600)

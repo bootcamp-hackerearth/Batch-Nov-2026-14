@@ -1,5 +1,5 @@
-from app.domain.gaps import DataGap
-from app.domain.stops import PlannedInterval, StopEvent
+from domain.gaps import DataGap
+from domain.stops import PlannedInterval, StopEvent
 from models import GapModel, PlannedModel, StopModel
 
 

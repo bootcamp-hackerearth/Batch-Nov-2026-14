@@ -3,11 +3,11 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from app.config import Settings
-from app.domain.counters import CountRecord
-from app.domain.gaps import DataGap
-from app.domain.shifts import ShiftWindow
-from app.domain.stops import PlannedInterval, StopEvent
+from config import Settings
+from domain.counters import CountRecord
+from domain.gaps import DataGap
+from domain.shifts import ShiftWindow
+from domain.stops import PlannedInterval, StopEvent
 
 
 def overlap_seconds(a0: datetime, a1: datetime, b0: datetime, b1: datetime) -> float:

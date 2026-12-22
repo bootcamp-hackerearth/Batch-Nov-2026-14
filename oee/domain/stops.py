@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from app.config import Settings
-from app.domain.machine_state import MachineState, MachineStateRecord
+from config import Settings
+from domain.machine_state import MachineState, MachineStateRecord
 
 # States excluded from planned production time (OFF is treated like a planned stop).
 _PLANNED_STATES = (MachineState.PLANNED_STOP, MachineState.OFF)

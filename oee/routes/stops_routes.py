@@ -20,6 +20,8 @@ def classify(stop_id):
     for field in ("category", "reason_code", "operator_id"):
         if field not in body:
             raise BadRequest(f"{field} is required")
+        if not isinstance(body[field], str) or not body[field].strip():
+            raise BadRequest(f"{field} must be a non-empty string")
     stop = StopService().classify(stop_id, body["category"], body["reason_code"],
                                   body["operator_id"])
     return jsonify(status="classified", stop=stop)

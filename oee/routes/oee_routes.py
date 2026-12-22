@@ -16,6 +16,8 @@ def get_oee():
         else datetime.now(timezone.utc).date()
     from_d = parse_date(request.args["from"], "from") if request.args.get("from") \
         else to_d - timedelta(days=7)
+    if from_d > to_d:
+        raise BadRequest("'from' must be earlier than or equal to 'to'")
     return jsonify(OeeService().get_range(machine_id, from_d, to_d))
 
 
@@ -24,9 +26,12 @@ def calculate():
     body = json_object()
     if "machine_id" not in body or "date" not in body:
         raise BadRequest("machine_id and date are required")
+    partial = body.get("partial", True)
+    if not isinstance(partial, bool):
+        raise BadRequest("partial must be a boolean")
     shift = body.get("shift")
     if shift is not None and shift not in ("A", "B", "C"):
         raise BadRequest("shift must be A, B or C")
     results = OeeService().calculate_day(body["machine_id"], parse_date(body["date"], "date"),
-                                         shift, bool(body.get("partial", True)))
+                                         shift, partial)
     return jsonify([r.to_dict() for r in results])

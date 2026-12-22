@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from app.domain.machine_state import MachineState, MachineStateRecord
+from domain.machine_state import MachineState, MachineStateRecord
 
 
 def build_records(machine_id: str, start: datetime, segments: list[tuple[str, int]],

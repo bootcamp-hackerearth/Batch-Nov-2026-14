@@ -2,15 +2,15 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Iterable, Optional
 
-from app.config import Settings
-from app.domain.classify import StopClassifier
-from app.domain.counters import CountRecord, CounterTracker
-from app.domain.gaps import GapDetector
-from app.domain.machine import Machine
-from app.domain.machine_state import MachineStateRecord
-from app.domain.oee import OeeCalculator, OeeShift
-from app.domain.shifts import ShiftCalendar
-from app.domain.stops import StopDetector
+from config import Settings
+from domain.classify import StopClassifier
+from domain.counters import CountRecord, CounterTracker
+from domain.gaps import GapDetector
+from domain.machine import Machine
+from domain.machine_state import MachineStateRecord
+from domain.oee import OeeCalculator, OeeShift
+from domain.shifts import ShiftCalendar
+from domain.stops import StopDetector
 
 
 class UnknownMachineError(Exception):     # API: 422 on ingest, 404 on read

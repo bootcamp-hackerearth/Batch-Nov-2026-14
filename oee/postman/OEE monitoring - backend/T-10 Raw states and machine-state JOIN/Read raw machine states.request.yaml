@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/states?machine_id=M1&from=2026-12-10T00:30:00Z&to=2026-12-10T00:30:01Z"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("two readings", () => pm.expect(pm.response.json().length === 2).to.be.true);
+      pm.test("first timestamp", () => pm.expect(pm.response.json()[0].ts === "2026-12-10T00:30:00Z").to.be.true);
+    language: text/javascript
+order: 3000

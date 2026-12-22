@@ -1,14 +1,14 @@
-import os
 from dataclasses import dataclass
 import os
-from dotenv import load_dotenv, dotenv_values
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
+
 @dataclass(frozen=True)
 class Settings:
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://localhost/oee")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///oee.db")
     MINOR_STOP_SECONDS: int = 300          # R-01
     CLASSIFY_DEADLINE_MINUTES: int = 15    # R-05
     GAP_SECONDS: int = 60                  # F-05: silence longer than this = data gap

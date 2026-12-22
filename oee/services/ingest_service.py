@@ -3,13 +3,13 @@ from typing import Optional
 
 from sqlalchemy import insert, select
 
-from app.config import Settings
+from config import Settings
 from crud import MachineRepo
-from app.domain.counters import CounterTracker
-from app.domain.gaps import GapDetector
-from app.domain.machine_state import MachineState, MachineStateRecord
-from app.domain.pipeline import UnknownMachineError
-from app.domain.stops import StopDetector
+from domain.counters import CounterTracker
+from domain.gaps import GapDetector
+from domain.machine_state import MachineState, MachineStateRecord
+from domain.pipeline import UnknownMachineError
+from domain.stops import StopDetector
 from extensions import db
 from models import (AlertModel, CounterEventModel, GapModel, PlannedModel, StateModel,
                     StatusModel, StopModel)

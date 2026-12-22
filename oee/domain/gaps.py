@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Optional
 
-from app.config import Settings
-from app.domain.machine_state import MachineStateRecord
+from config import Settings
+from domain.machine_state import MachineStateRecord
 
 
 @dataclass

@@ -3,11 +3,11 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from crud import AlertRepo, CounterEventRepo, GapRepo, StateRepo, StopRepo
-from app.domain.pipeline import UnknownMachineError
+from domain.pipeline import UnknownMachineError
 from scripts.seed_t01 import build as build_t01
 from services.ingest_service import IngestService
 from services.oee_service import OeeService
-from app.infrastructure.simulator.scenarios import build_records
+from simulator.scenarios import build_records
 
 T0 = datetime(2026, 12, 10, 0, 30, tzinfo=timezone.utc)
 

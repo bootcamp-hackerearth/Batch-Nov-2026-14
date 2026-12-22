@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/machines/M1/states?from=2026-12-10T00:30:00Z&to=2026-12-10T00:30:01Z"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("two joined readings", () => pm.expect(pm.response.json().length === 2).to.be.true);
+      pm.test("machine details included", () => pm.expect(pm.response.json()[0].machine.machine_id === "M1").to.be.true);
+      pm.test("reading included", () => pm.expect(pm.response.json()[0].state.machine_id === "M1").to.be.true);
+    language: text/javascript
+order: 4000

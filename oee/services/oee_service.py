@@ -4,12 +4,12 @@ from typing import Optional
 
 from sqlalchemy import func, or_, select
 
-from app.config import Settings
+from config import Settings
 from crud import OeeRepo
-from app.domain.counters import CountRecord
-from app.domain.oee import OeeCalculator, OeeShift
-from app.domain.pipeline import UnknownMachineError
-from app.domain.shifts import Shift, ShiftCalendar
+from domain.counters import CountRecord
+from domain.oee import OeeCalculator, OeeShift
+from domain.pipeline import UnknownMachineError
+from domain.shifts import Shift, ShiftCalendar
 from extensions import db
 from models import GapModel, MachineModel, PlannedModel, StateModel, StopModel
 from services.mappers import gap_to_domain, planned_to_domain, stop_to_domain

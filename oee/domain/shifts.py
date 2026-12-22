@@ -4,7 +4,7 @@ from enum import Enum
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from app.config import Settings
+from config import Settings
 
 
 class Shift(str, Enum):

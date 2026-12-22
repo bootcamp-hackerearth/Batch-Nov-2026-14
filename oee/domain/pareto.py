@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from app.domain.stops import StopEvent
+from domain.stops import StopEvent
 
 
 def pareto(stops: list[StopEvent], machine_id: Optional[str] = None, days: int = 7,

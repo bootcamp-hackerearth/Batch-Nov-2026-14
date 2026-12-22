@@ -1,9 +1,10 @@
 from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
-from app.domain.classify import (InvalidCategoryError, MinorStopError, OpenStopError,
+from domain.classify import (InvalidCategoryError, MinorStopError, OpenStopError,
                              StopNotFoundError)
-from app.domain.pipeline import UnknownMachineError
+from domain.pipeline import UnknownMachineError
+from crud import MachineConflictError
 from extensions import db
 from services.oee_service import NoDataError
 
@@ -15,6 +16,10 @@ def register_error_handlers(app):
     @app.errorhandler(UnknownMachineError)       # ingest turns this into 422 itself
     def unknown_machine(e):
         return reply(404, "unknown_machine", f"unknown machine: {e}")
+
+    @app.errorhandler(MachineConflictError)
+    def machine_conflict(e):
+        return reply(409, "machine_in_use", f"machine has related records: {e}")
 
     @app.errorhandler(StopNotFoundError)
     def stop_missing(e):

@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/machines/PM-CRUD-01"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 204 or 404", () => pm.expect([204, 404]).to.include(pm.response.code));
+    language: text/javascript
+order: 1000

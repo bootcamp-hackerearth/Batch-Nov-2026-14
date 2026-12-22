@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/machines/PM-CRUD-01"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "line_id": "L2",
+      "ideal_cycle_s": 45,
+      "opc_endpoint": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("line updated", () => pm.expect(pm.response.json().line_id === "L2").to.be.true);
+      pm.test("cycle updated", () => pm.expect(pm.response.json().ideal_cycle_s === 45).to.be.true);
+    language: text/javascript
+order: 5000
