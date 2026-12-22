@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, current_app, request, jsonify
 
-from api.models import StopEvent
+from api.models import Machine, StopEvent
 from api.responses import failure
 from api.services.stop_classification import classify_stop
 
@@ -36,18 +36,44 @@ def serialize_stop(stop):
 def get_stops():
 
     machine_id = request.args.get("machine_id")
-    unclassified = request.args.get("unclassified", "false").lower()
+    unclassified = request.args.get(
+        "unclassified", "false"
+    ).lower()
 
+    # Validate unclassified filter
     if unclassified not in ("true", "false"):
         return failure(
             "unclassified must be true or false",
             400
         )
 
+    # Validate machine ID if provided
+    if machine_id is not None:
+
+        machine_id = machine_id.strip()
+
+        if not machine_id:
+            return failure(
+                "machine_id cannot be empty",
+                400
+            )
+
+        machine = Machine.query.filter_by(
+            machine_id=machine_id
+        ).first()
+
+        if machine is None:
+            return failure(
+                "Unknown machine",
+                404
+            )
+
     query = StopEvent.query
 
-    if machine_id:
-        query = query.filter_by(machine_id=machine_id)
+    if machine_id is not None:
+        query = query.filter_by(
+            machine_id=machine_id
+        )
 
     # Show only overdue, unclassified major stops
     if unclassified == "true":
@@ -88,30 +114,48 @@ def classify_stop_route(stop_id):
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-        return failure("Request body must be a JSON object", 400)
+        return failure(
+            "Request body must be a JSON object",
+            400
+        )
 
     category = data.get("category")
     reason_code = data.get("reason_code")
     operator_id = data.get("operator_id")
 
     if not isinstance(category, str):
-        return failure("category is required", 400)
+        return failure(
+            "category is required",
+            400
+        )
 
     if not isinstance(reason_code, str) or not reason_code.strip():
-        return failure("reason_code is required", 400)
+        return failure(
+            "reason_code is required",
+            400
+        )
 
     if not isinstance(operator_id, str) or not operator_id.strip():
-        return failure("operator_id is required", 400)
+        return failure(
+            "operator_id is required",
+            400
+        )
 
     if category not in current_app.config["STOP_CATEGORIES"]:
-        return failure("Invalid stop category", 422)
+        return failure(
+            "Invalid stop category",
+            422
+        )
 
     stop = StopEvent.query.filter_by(
         stop_id=stop_id
     ).first()
 
     if stop is None:
-        return failure("Stop not found", 404)
+        return failure(
+            "Stop not found",
+            404
+        )
 
     error, status_code = classify_stop(
         stop,
@@ -121,7 +165,10 @@ def classify_stop_route(stop_id):
     )
 
     if error:
-        return failure(error, status_code)
+        return failure(
+            error,
+            status_code
+        )
 
     return jsonify({
         "status": "classified",
