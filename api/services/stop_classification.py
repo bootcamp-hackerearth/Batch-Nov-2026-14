@@ -1,6 +1,4 @@
 from api.extensions import db
-from api.models import StopEvent
-
 
 def classify_stop(stop, category, reason_code, operator_id):
 
@@ -11,6 +9,10 @@ def classify_stop(stop, category, reason_code, operator_id):
     # Minor stops do not require classification
     if stop.is_minor:
         return "Minor stops do not require classification", 409
+
+    # Prevent overwriting an existing classification
+    if stop.category is not None:
+        return "Stop is already classified", 409
 
     stop.category = category
     stop.reason_code = reason_code
