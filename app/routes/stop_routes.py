@@ -40,6 +40,7 @@ def classify_stop_route(stop_id):
 
     if not stop:
         return jsonify({"error": "Stop event not found"}), 404
+    
 
     data = request.get_json(silent=True)
 

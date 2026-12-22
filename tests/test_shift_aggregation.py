@@ -294,5 +294,3 @@ def test_major_stop_split_across_shifts():
 
     assert shift_a["major_stop_minutes"] == 10
     assert shift_b["major_stop_minutes"] == 10
-
-

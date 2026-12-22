@@ -65,5 +65,3 @@ def test_shift_c_completion():
     assert is_shift_completed(
         shift_date, "C", datetime(2026, 12, 11, 6, 0)
     ) is True
-
-    

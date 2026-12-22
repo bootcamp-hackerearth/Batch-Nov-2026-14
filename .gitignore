@@ -26,3 +26,6 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+app/routes/.postman/
+app/routes/postman/
